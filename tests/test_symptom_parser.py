@@ -2,6 +2,8 @@ import pytest
 
 from ai.reasoning.symptom_parser import FEVER, parse
 
+FEVERS = ["high_fever", "mild_fever"]
+
 
 @pytest.mark.parametrize("text, temperature, present", [
     ("102 bukhar", None, ["high_fever"]),
@@ -16,18 +18,50 @@ from ai.reasoning.symptom_parser import FEVER, parse
     ("103 bukhar", 37.6, ["mild_fever"]),            # a measured vital beats the number in the text
     ("tez bukhar", None, ["high_fever"]),
     ("halka bukhar aur 103", None, ["mild_fever"]),  # an explicit qualifier is kept
+    ("102 bukhar nahi utar raha", None, ["high_fever"]),
+    ("jaaray ke saath bukhar", 39.0, ["chills", "high_fever"]),
+    ("jaaray ke saath bukhar, 99 tha", None, ["chills", "mild_fever"]),
 ])
 def test_fever_resolved(text, temperature, present):
-    out = parse(text, temperature)
-    assert out == {"present": present, "ambiguous": None}
+    assert parse(text, temperature) == {"present": present, "absent": [], "ambiguous": None}
 
 
-@pytest.mark.parametrize("text", ["bukhar", "Bukhaar hai", "10 din se bukhar", "pulse 120 aur fever"])
-def test_plain_fever_is_ambiguous(text):
+@pytest.mark.parametrize("text, present", [
+    ("bukhar", []),
+    ("Bukhaar hai", []),
+    ("10 din se bukhar", []),
+    ("pulse 120 aur fever", []),
+    ("bukhar nahi utar raha", []),                   # not stopping, so still a fever, intensity unknown
+    ("jaaray ke saath bukhar", ["chills"]),
+])
+def test_plain_fever_is_ambiguous(text, present):
     out = parse(text)
-    assert out["present"] == []
-    assert out["ambiguous"]["question"] == FEVER["question"] == "Bukhar tez hai ya halka?"
-    assert out["ambiguous"]["options"] == ["high_fever", "mild_fever"]
+    assert out["present"] == present and out["absent"] == []
+    assert out["ambiguous"] == {"options": FEVERS, "question": "Bukhar tez hai ya halka?"}
+    assert FEVER["question"] == "Bukhar tez hai ya halka?"
+
+
+@pytest.mark.parametrize("text, present, absent", [
+    ("no fever", [], FEVERS),
+    ("khansi nahi hai", [], ["cough"]),
+    ("ulti nahi aai", [], ["vomiting"]),
+    ("dard kam nahi ho raha", [], []),               # bare "dard" is not a symptom; nothing becomes said no
+    ("sar dard kam nahi ho raha", ["headache"], []),
+    ("ulti nahi ruk rahi", ["vomiting"], []),
+    ("sar dard hai lekin bukhar nahi", ["headache"], FEVERS),
+    ("bukhar bilkul nahi", [], FEVERS),
+    ("khansi nahin", [], ["cough"]),
+    ("denies chest pain", [], ["chest_pain"]),
+    ("without cough or phlegm", [], ["cough", "phlegm"]),
+    ("no fever, khansi hai", ["cough"], FEVERS),     # the comma ends the English negator's reach
+    ("never had jaundice", [], ["yellowing_of_eyes", "yellowish_skin"]),
+    ("tez bukhar nahi", [], ["high_fever"]),
+    ("bhook nahi lagti", ["loss_of_appetite"], []),  # a symptom phrase that contains "nahi"
+    ("no energy", ["lethargy"], []),
+    ("nahi, khansi hai", ["cough"], []),             # an Urdu negator before a symptom does nothing
+])
+def test_negation(text, present, absent):
+    assert parse(text) == {"present": present, "absent": absent, "ambiguous": None}
 
 
 @pytest.mark.parametrize("text, present", [

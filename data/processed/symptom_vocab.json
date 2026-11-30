@@ -9,7 +9,7 @@
     {"id": "abdominal_pain", "display": "Abdominal pain", "en": ["stomach ache", "stomach pain", "belly pain", "tummy pain"], "ur": ["pait dard", "pait mein dard"]},
     {"id": "yellowish_skin", "display": "Yellowish skin", "en": ["yellow skin"], "ur": ["peeli jild", "jild peeli", "rang peela"]},
     {"id": "yellowing_of_eyes", "display": "Yellowing of eyes", "en": ["yellow eyes"], "ur": ["aankhen peeli", "aankhon mein peelapan"]},
-    {"id": "chills", "display": "Chills", "en": ["shivering", "feeling cold"], "ur": ["kapkapi", "thand lagna", "thand lag rahi hai", "jaara", "jaaray ke saath bukhar", "kaanpna"]},
+    {"id": "chills", "display": "Chills", "en": ["shivering", "feeling cold"], "ur": ["kapkapi", "thand lagna", "thand lag rahi hai", "jaara", "kaanpna"]},
     {"id": "malaise", "display": "Malaise", "en": ["feeling unwell", "unwell", "general discomfort"], "ur": ["tabiyat kharab", "tabiyat theek nahi", "beemar mehsoos"]},
     {"id": "joint_pain", "display": "Joint pain", "en": ["aching joints", "arthralgia"], "ur": ["jodon mein dard", "jodon ka dard", "joron mein dard"]},
     {"id": "sweating", "display": "Sweating", "en": ["perspiration", "sweats"], "ur": ["paseena", "paseena aana"]},
@@ -42,12 +42,14 @@
     {"id": "back_pain", "display": "Back pain", "en": ["backache"], "ur": ["kamar dard", "kamar mein dard"]}
   ],
   "multi": [
-    {"terms": ["peeliya", "piliya", "yarqan", "jaundice"], "ids": ["yellowish_skin", "yellowing_of_eyes"]}
+    {"terms": ["peeliya", "piliya", "yarqan", "jaundice"], "ids": ["yellowish_skin", "yellowing_of_eyes"]},
+    {"terms": ["jaaray ke saath bukhar"], "ids": ["chills", "fever"]}
   ],
-  "fever": {
-    "terms": ["bukhar", "bukhaar", "fever", "temperature"],
-    "high": "high_fever",
-    "mild": "mild_fever",
-    "question": "Bukhar tez hai ya halka?"
+  "fever": {"id": "fever", "terms": ["bukhar", "bukhaar", "fever", "temperature"], "high": "high_fever", "mild": "mild_fever", "question": "Bukhar tez hai ya halka?"},
+  "negation": {
+    "before": ["no", "not", "without", "denies", "never"],
+    "after": ["nahi", "nai", "na", "nahin", "bilkul nahi"],
+    "exceptions": ["utar", "ruk", "kam", "ja raha", "theek", "khatam", "band"],
+    "boundaries": ["but", "lekin", "magar", "however"]
   }
 }

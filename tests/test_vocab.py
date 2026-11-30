@@ -21,9 +21,11 @@ def test_every_entry_has_both_languages():
 def test_only_the_multi_list_maps_a_term_to_several_ids():
     per_entry = [{s.lower() for s in (v["display"], *v["en"], *v["ur"])} for v in VOCAB["symptoms"]]
     per_entry += [set(m["terms"]) for m in VOCAB["multi"]] + [set(VOCAB["fever"]["terms"])]
+    per_entry += [set(words) for words in VOCAB["negation"].values()]
     counts = Counter(t for terms in per_entry for t in terms)
     assert max(counts.values()) == 1, [t for t, c in counts.items() if c > 1]
-    assert all(len(m["ids"]) >= 2 and set(m["ids"]) <= set(IDS) for m in VOCAB["multi"])
+    valid = set(IDS) | {VOCAB["fever"]["id"]}
+    assert all(len(m["ids"]) >= 2 and set(m["ids"]) <= valid for m in VOCAB["multi"])
 
 
 def test_fever_targets_exist():
