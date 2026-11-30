@@ -31,6 +31,15 @@ def split(df: pd.DataFrame, fracs, seed: int) -> dict[str, pd.DataFrame]:
     return {name: shuffled[part == i].sort_index() for i, name in enumerate(SPLITS)}
 
 
+def load_splits(seed: int):
+    """Deduplicated splits as {name: (X int8, y int)} plus the sorted class list, identical for every seed."""
+    df = build_matrix(ROOT / CFG["paths"]["raw"]).drop_duplicates().reset_index(drop=True)
+    classes = sorted(df.Disease.unique())
+    parts = split(df, CFG["split"]["fracs"], seed)
+    return {k: (p.drop(columns="Disease").to_numpy(np.int8), p.Disease.map(classes.index).to_numpy())
+            for k, p in parts.items()}, classes
+
+
 def main():
     full = build_matrix(ROOT / CFG["paths"]["raw"])
     df = full.drop_duplicates().reset_index(drop=True)

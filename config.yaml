@@ -16,6 +16,10 @@ masking:
   eval_copies: 10                   # seeded masked copies per patient per level
   eval_seed: 7
 
+baselines:
+  train_copies: 20                  # freshly masked copies of each training patient
+  rf_trees: 300
+
 parser:
   fever_high_f: 101.0               # plain "bukhar" with a temperature at or above this is high_fever
   fever_high_c: 38.3
