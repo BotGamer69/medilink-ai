@@ -1,0 +1,9 @@
+# Install torch first from the CPU index (see README), then: pip install -r requirements-train.txt
+torch==2.15.0
+scikit-learn==1.9.1
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+PyYAML==6.0.4
+RapidFuzz==3.14.6
+pytest==9.2.0

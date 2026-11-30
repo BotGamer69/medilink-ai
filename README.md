@@ -1,0 +1,49 @@
+# MediLink AI
+
+Health monitoring and clinical decision support for doctors (Fundamentals of AI semester project, Air University).
+
+> **Decision support for clinicians, not a diagnosis.** This project uses only synthetic patients and
+> public, anonymous training data. It is not a medical device.
+
+MediLink AI works at three time scales:
+
+1. **Consultation:** symptoms in English or Roman Urdu, a three-state neural net, conformal prediction
+   sets (with "refer" when unsure), next question by information gain, rule-based triage, and treatment
+   options filtered by a constraint solver.
+2. **Patient:** NEWS2 at each visit, trends across visits, and deterioration alerts.
+3. **Population:** anonymous counts from clinics, CDC EARS C1/C2/C3 outbreak detection, and district
+   prior shifts.
+
+It also includes federated averaging across clinics, doctor feedback logging, drift monitoring and a
+model registry.
+
+## Dataset
+
+The model is trained on the Kaggle "Disease Symptom Prediction" dataset by itachi9604 (Pranay Patil):
+https://www.kaggle.com/datasets/itachi9604/disease-symptom-description-dataset
+
+The raw files are not in this repository. Download them and place these four files in `data\raw\`:
+`dataset.csv`, `Symptom-severity.csv`, `symptom_Description.csv`, `symptom_precaution.csv`.
+
+## Installation (Windows, Python 3.12)
+
+```
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.venv\Scripts\python -m pip install -r requirements-train.txt
+```
+
+## Rebuild the data splits
+
+The splits in `data\processed\` are generated files and are not in git. Rebuild them from the raw files
+(the split uses a fixed seed, so the result is the same every time):
+
+```
+.venv\Scripts\python -m ai.data_prep
+```
+
+## Tests
+
+```
+.venv\Scripts\python -m pytest -q --tb=short
+```

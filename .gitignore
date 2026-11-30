@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Secrets
+.env
+
+# Logs
+logs/
+
+# Data: raw Kaggle files are third party, splits are rebuilt by ai/data_prep.py
+data/raw/
+data/processed/*.csv
+data/processed/*.npz
+data/processed/*.pt
