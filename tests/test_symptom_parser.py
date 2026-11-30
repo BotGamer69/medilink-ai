@@ -59,6 +59,22 @@ def test_plain_fever_is_ambiguous(text, present):
     ("bhook nahi lagti", ["loss_of_appetite"], []),  # a symptom phrase that contains "nahi"
     ("no energy", ["lethargy"], []),
     ("nahi, khansi hai", ["cough"], []),             # an Urdu negator before a symptom does nothing
+    # inflected stop verbs keep the symptom present
+    ("ulti nahi rukti", ["vomiting"], []),
+    ("ulti nahi ruki", ["vomiting"], []),
+    ("102 bukhar nahi utra", ["high_fever"], []),
+    ("102 bukhar nahi utarta", ["high_fever"], []),
+    ("khansi nahi ja rahi", ["cough"], []),
+    ("khansi nahi jati", ["cough"], []),
+    ("sar dard thik nahi hua", ["headache"], []),
+    ("kamar dard nahi hai", [], ["back_pain"]),      # "kamar" is part of a symptom phrase, not the stem "kam"
+    # coordinated negation
+    ("khansi aur bukhar nahi", [], ["cough"] + FEVERS),
+    ("ulti ya dast nahi", [], ["diarrhoea", "vomiting"]),
+    ("sar dard aur khansi aur ulti nahi hai", [], ["cough", "headache", "vomiting"]),
+    ("sar dard hai aur bukhar nahi", ["headache"], FEVERS),  # "hai" breaks the chain
+    ("sar dard, khansi nahi", ["headache"], ["cough"]),      # a comma ends the chain
+    ("khansi aur ulti nahi ruk rahi", ["cough", "vomiting"], []),
 ])
 def test_negation(text, present, absent):
     assert parse(text) == {"present": present, "absent": absent, "ambiguous": None}

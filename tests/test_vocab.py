@@ -28,5 +28,11 @@ def test_only_the_multi_list_maps_a_term_to_several_ids():
     assert all(len(m["ids"]) >= 2 and set(m["ids"]) <= valid for m in VOCAB["multi"])
 
 
+def test_stop_stems_never_start_a_negator_or_conjunction():
+    neg = VOCAB["negation"]
+    words = neg["before"] + neg["after"] + neg["conjunctions"] + neg["boundaries"]
+    assert not [w for w in words if w.startswith(tuple(neg["exceptions"]))]
+
+
 def test_fever_targets_exist():
     assert {VOCAB["fever"]["high"], VOCAB["fever"]["mild"]} <= set(IDS)

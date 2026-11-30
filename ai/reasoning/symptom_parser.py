@@ -13,10 +13,18 @@ PUNCT = ",.;!?"
 TERMS = {t.lower(): [v["id"]] for v in VOCAB["symptoms"] for t in (v["display"], *v["en"], *v["ur"])}
 TERMS |= {t: m["ids"] for m in VOCAB["multi"] for t in m["terms"]}
 TERMS |= {t: [FEVER["id"]] for t in FEVER["terms"]}
-KIND = {t: kind for kind in ("before", "after", "exceptions", "boundaries") for t in NEG[kind]} | dict.fromkeys(TERMS, "sym")
-# Longest phrases first, so "tez bukhar" beats "bukhar", "bilkul nahi" beats "nahi",
-# and symptom phrases that contain a negator ("bhook nahi lagti", "no energy") stay whole.
-TOKEN = re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(KIND, key=len, reverse=True))) + rf")\b|[{PUNCT}]|\d+(?:\.\d+)?|\w+")
+KIND = {t: kind for kind in ("before", "after", "conjunctions", "boundaries") for t in NEG[kind]} | dict.fromkeys(TERMS, "sym")
+STEMS = tuple(NEG["exceptions"])
+
+
+def _alternation(words) -> str:
+    """Regex alternation with the longest phrases first."""
+    return "|".join(map(re.escape, sorted(words, key=len, reverse=True)))
+
+
+# Whole phrases first, so "tez bukhar" beats "bukhar", "bilkul nahi" beats "nahi", and symptom phrases that
+# contain a negator ("bhook nahi lagti", "no energy") stay whole. Stop verbs match as stems ("ruk" in "rukti").
+TOKEN = re.compile(rf"\b(?:{_alternation(KIND)})\b|\b(?:{_alternation(STEMS)})\w*|[{PUNCT}]|\d+(?:\.\d+)?|\w+")
 TEMP = re.compile(r"(\d{2,3}(?:\.\d+)?)\s*(?:°|deg(?:rees?)?)?\s*([cf])?\b")
 
 
@@ -32,20 +40,29 @@ def _stopping(toks: list, i: int) -> bool:
     return any(kind == "exceptions" for kind, _ in toks[max(i - 1, 0):i] + toks[i + 1:i + 3])
 
 
+def _kind(tok: str) -> str:
+    """Token class: sym, before, after, conjunctions, boundaries, exceptions or other."""
+    if tok in PUNCT:
+        return "boundaries"
+    return KIND.get(tok) or ("exceptions" if tok.startswith(STEMS) else "other")
+
+
 def _states(text: str) -> dict[str, int]:
-    """Symptom id to +1 or -1; English negators reach forward to the clause end, Urdu ones back up to 2 words."""
-    toks = [("boundaries" if t in PUNCT else KIND.get(t, "other"), t) for t in TOKEN.findall(text.lower())]
-    state, scope, last = {}, False, None
+    """Symptom id to +1 or -1; English negators reach forward to the clause end, Urdu ones back over a
+    chain of symptoms joined only by conjunctions ("khansi aur bukhar nahi"), starting up to 2 words back."""
+    toks = [(_kind(t), t) for t in TOKEN.findall(text.lower())]
+    state, scope, last, chain = {}, False, None, []
     for i, (kind, tok) in enumerate(toks):
         if kind == "boundaries":
-            scope, last = False, None
+            scope, last, chain = False, None, []
         elif kind == "before":
             scope = True
         elif kind == "sym":
-            last = (i, TERMS[tok])
+            joined = last is not None and i - last > 1 and all(k == "conjunctions" for k, _ in toks[last + 1:i])
+            chain, last = (chain if joined else []) + TERMS[tok], i
             state |= dict.fromkeys(TERMS[tok], -1 if scope else 1)
-        elif kind == "after" and last and i - last[0] <= 2 and not _stopping(toks, i):
-            state |= dict.fromkeys(last[1], -1)
+        elif kind == "after" and last is not None and i - last <= 2 and not _stopping(toks, i):
+            state |= dict.fromkeys(chain, -1)
     return state
 
 

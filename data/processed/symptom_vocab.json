@@ -49,7 +49,8 @@
   "negation": {
     "before": ["no", "not", "without", "denies", "never"],
     "after": ["nahi", "nai", "na", "nahin", "bilkul nahi"],
-    "exceptions": ["utar", "ruk", "kam", "ja raha", "theek", "khatam", "band"],
+    "exceptions": ["utar", "utr", "ruk", "kam", "ja rah", "jaa rah", "jat", "theek", "thik", "khatam", "khatm", "band", "hat rah"],
+    "conjunctions": ["aur", "ya", "and", "or"],
     "boundaries": ["but", "lekin", "magar", "however"]
   }
 }
