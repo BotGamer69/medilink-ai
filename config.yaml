@@ -1,0 +1,21 @@
+paths:
+  raw: data/raw/dataset.csv
+  processed: data/processed
+  vocab: data/processed/symptom_vocab.json
+
+split:
+  fracs: [0.55, 0.10, 0.15, 0.20]   # train, val, calib, test
+  seed: 42                          # development
+  seeds: [42, 43, 44, 45, 46]       # final evaluation reports mean ± std over these
+
+masking:
+  train_hide: [0.0, 0.7]            # share of present symptoms hidden, drawn per row each epoch
+  train_say_no: [0, 10]             # count of absent symptoms marked "said no", drawn per row
+  eval_levels: [0.0, 0.25, 0.5, 0.75]
+  eval_say_no: 5
+  eval_copies: 10                   # seeded masked copies per patient per level
+  eval_seed: 7
+
+parser:
+  fever_high_f: 101.0               # plain "bukhar" with a temperature at or above this is high_fever
+  fever_high_c: 38.3

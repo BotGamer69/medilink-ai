@@ -1,0 +1,53 @@
+{
+  "symptoms": [
+    {"id": "fatigue", "display": "Fatigue", "en": ["tiredness", "exhaustion", "feeling tired"], "ur": ["thakan", "thakawat", "jism thaka hua", "kamzori"]},
+    {"id": "vomiting", "display": "Vomiting", "en": ["throwing up", "being sick"], "ur": ["ulti", "ultiyan", "qay", "qai"]},
+    {"id": "high_fever", "display": "High fever", "en": ["high temperature"], "ur": ["tez bukhar", "shadeed bukhar"]},
+    {"id": "loss_of_appetite", "display": "Loss of appetite", "en": ["no appetite", "poor appetite", "not hungry"], "ur": ["bhook nahi lagti", "bhook kam", "bhook khatam"]},
+    {"id": "nausea", "display": "Nausea", "en": ["feeling sick", "queasy"], "ur": ["matli", "ji matlana", "dil kharab", "ji kharab", "ji matla raha hai"]},
+    {"id": "headache", "display": "Headache", "en": ["head pain", "head ache"], "ur": ["sar dard", "sar mein dard", "sir dard", "sir mein dard"]},
+    {"id": "abdominal_pain", "display": "Abdominal pain", "en": ["stomach ache", "stomach pain", "belly pain", "tummy pain"], "ur": ["pait dard", "pait mein dard"]},
+    {"id": "yellowish_skin", "display": "Yellowish skin", "en": ["yellow skin"], "ur": ["peeli jild", "jild peeli", "rang peela"]},
+    {"id": "yellowing_of_eyes", "display": "Yellowing of eyes", "en": ["yellow eyes"], "ur": ["aankhen peeli", "aankhon mein peelapan"]},
+    {"id": "chills", "display": "Chills", "en": ["shivering", "feeling cold"], "ur": ["kapkapi", "thand lagna", "thand lag rahi hai", "jaara", "jaaray ke saath bukhar", "kaanpna"]},
+    {"id": "malaise", "display": "Malaise", "en": ["feeling unwell", "unwell", "general discomfort"], "ur": ["tabiyat kharab", "tabiyat theek nahi", "beemar mehsoos"]},
+    {"id": "joint_pain", "display": "Joint pain", "en": ["aching joints", "arthralgia"], "ur": ["jodon mein dard", "jodon ka dard", "joron mein dard"]},
+    {"id": "sweating", "display": "Sweating", "en": ["perspiration", "sweats"], "ur": ["paseena", "paseena aana"]},
+    {"id": "skin_rash", "display": "Skin rash", "en": ["rash"], "ur": ["jild par dane", "kharish wale dane"]},
+    {"id": "chest_pain", "display": "Chest pain", "en": ["pain in chest", "chest ache"], "ur": ["seene mein dard", "seene ka dard"]},
+    {"id": "itching", "display": "Itching", "en": ["itchy skin", "itch"], "ur": ["kharish", "khujli"]},
+    {"id": "dark_urine", "display": "Dark urine", "en": ["dark coloured urine", "brown urine"], "ur": ["gehra peshab", "peshab ka rang gehra", "gehra pishab", "pishab ka rang gehra"]},
+    {"id": "cough", "display": "Cough", "en": ["coughing"], "ur": ["khansi", "khaansi"]},
+    {"id": "diarrhoea", "display": "Diarrhoea", "en": ["diarrhea", "loose motion", "loose motions", "loose stools"], "ur": ["dast", "dast lagna", "patla paikhana"]},
+    {"id": "irritability", "display": "Irritability", "en": ["irritable", "short tempered"], "ur": ["chirchirapan", "ghussa jaldi aana"]},
+    {"id": "muscle_pain", "display": "Muscle pain", "en": ["muscle ache", "body aches", "myalgia"], "ur": ["patthon mein dard", "badan dard"]},
+    {"id": "excessive_hunger", "display": "Excessive hunger", "en": ["always hungry", "increased appetite"], "ur": ["bohat bhook", "zyada bhook lagna"]},
+    {"id": "weight_loss", "display": "Weight loss", "en": ["losing weight"], "ur": ["wazan kam hona", "wazan ghatna"]},
+    {"id": "lethargy", "display": "Lethargy", "en": ["sluggish", "no energy"], "ur": ["susti", "kahili"]},
+    {"id": "mild_fever", "display": "Mild fever", "en": ["low grade fever", "slight fever"], "ur": ["halka bukhar", "thora bukhar"]},
+    {"id": "breathlessness", "display": "Breathlessness", "en": ["shortness of breath", "difficulty breathing"], "ur": ["saans phoolna", "saans lene mein mushkil", "saans charhna"]},
+    {"id": "swelled_lymph_nodes", "display": "Swollen lymph nodes", "en": ["swollen glands", "swollen lymph nodes"], "ur": ["giltiyan", "gilti sooj gayi"]},
+    {"id": "phlegm", "display": "Phlegm", "en": ["mucus", "sputum"], "ur": ["balgham", "bulgum"]},
+    {"id": "blurred_and_distorted_vision", "display": "Blurred and distorted vision", "en": ["blurred vision", "blurry vision"], "ur": ["dhundla dikhna", "nazar dhundli"]},
+    {"id": "red_spots_over_body", "display": "Red spots over body", "en": ["red spots"], "ur": ["lal nishan", "jism par lal dane"]},
+    {"id": "dizziness", "display": "Dizziness", "en": ["dizzy", "lightheaded"], "ur": ["chakkar", "chakkar aana", "sar chakrana", "sar ghoomna"]},
+    {"id": "depression", "display": "Depression", "en": ["feeling low", "low mood"], "ur": ["udaasi", "mayusi"]},
+    {"id": "fast_heart_rate", "display": "Fast heart rate", "en": ["palpitations", "racing heart"], "ur": ["dil ki dharkan tez", "dil tez dharakna", "dil ki dhadkan tez"]},
+    {"id": "abnormal_menstruation", "display": "Abnormal menstruation", "en": ["irregular periods"], "ur": ["mahwari be qaida", "mahwari ki kharabi", "periods be qaida", "periods time par nahi"]},
+    {"id": "restlessness", "display": "Restlessness", "en": ["restless", "agitated"], "ur": ["bechaini", "beqarari"]},
+    {"id": "loss_of_balance", "display": "Loss of balance", "en": ["unsteady", "unsteady walking"], "ur": ["tawazun kharab", "larkharana"]},
+    {"id": "acidity", "display": "Acidity", "en": ["acidity", "heartburn", "acid reflux"], "ur": ["tezabiyat", "seene mein jalan", "khatti dakaar"]},
+    {"id": "indigestion", "display": "Indigestion", "en": ["upset stomach", "dyspepsia"], "ur": ["bad hazmi", "hazma kharab"]},
+    {"id": "obesity", "display": "Obesity", "en": ["overweight"], "ur": ["motapa"]},
+    {"id": "back_pain", "display": "Back pain", "en": ["backache"], "ur": ["kamar dard", "kamar mein dard"]}
+  ],
+  "multi": [
+    {"terms": ["peeliya", "piliya", "yarqan", "jaundice"], "ids": ["yellowish_skin", "yellowing_of_eyes"]}
+  ],
+  "fever": {
+    "terms": ["bukhar", "bukhaar", "fever", "temperature"],
+    "high": "high_fever",
+    "mild": "mild_fever",
+    "question": "Bukhar tez hai ya halka?"
+  }
+}
