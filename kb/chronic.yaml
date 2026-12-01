@@ -27,6 +27,14 @@ blood_pressure:   # mmHg; a reading matches a row if systolic OR diastolic reach
         - {systolic: 120, diastolic: null, category: elevated, positive: false}
         - {systolic: 0, diastolic: null, category: normal, positive: false}
 
+  pregnancy:  # used instead of the adult schemes when pregnancy is recorded; the first row reached wins
+    sources: ["https://www.who.int/news-room/fact-sheets/detail/pre-eclampsia",
+              "https://www.acog.org/womens-health/faqs/preeclampsia-and-high-blood-pressure-during-pregnancy"]
+    categories:
+      - {systolic: 160, diastolic: 110, category: severe range blood pressure in pregnancy, positive: true, fact: pregnancy_bp_severe}
+      - {systolic: 140, diastolic: 90, category: raised blood pressure in pregnancy, positive: true, fact: pregnancy_bp_high}
+      - {systolic: 0, diastolic: null, category: below 140/90 in pregnancy, positive: false}
+
 glucose:
   low:   # mg/dL, any glucose reading below the value
     source: "https://www.cdc.gov/diabetes/about/low-blood-sugar-hypoglycemia.html"

@@ -78,6 +78,34 @@
      }
     ]
    }
+  },
+  "pregnancy": {
+   "sources": [
+    "https://www.who.int/news-room/fact-sheets/detail/pre-eclampsia",
+    "https://www.acog.org/womens-health/faqs/preeclampsia-and-high-blood-pressure-during-pregnancy"
+   ],
+   "categories": [
+    {
+     "systolic": 160,
+     "diastolic": 110,
+     "category": "severe range blood pressure in pregnancy",
+     "positive": true,
+     "fact": "pregnancy_bp_severe"
+    },
+    {
+     "systolic": 140,
+     "diastolic": 90,
+     "category": "raised blood pressure in pregnancy",
+     "positive": true,
+     "fact": "pregnancy_bp_high"
+    },
+    {
+     "systolic": 0,
+     "diastolic": null,
+     "category": "below 140/90 in pregnancy",
+     "positive": false
+    }
+   ]
   }
  },
  "glucose": {

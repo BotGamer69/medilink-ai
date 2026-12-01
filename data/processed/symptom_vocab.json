@@ -54,13 +54,15 @@
     {"id": "dehydration", "display": "Dehydration", "en": ["dehydrated"], "ur": ["pani ki kami", "jism mein pani ki kami"]},
     {"id": "sunken_eyes", "display": "Sunken eyes", "en": ["eyes sunken"], "ur": ["aankhen dhansi hui", "aankhein andar dhansi", "dhansi hui aankhein", "aankhen andar dhans"]},
     {"id": "pain_behind_the_eyes", "display": "Pain behind the eyes", "en": ["pain behind eyes", "retro orbital pain"], "ur": ["aankhon ke peeche dard", "aankhon ke pichay dard", "aankh ke peeche dard"]},
-    {"id": "stomach_pain", "display": "Stomach pain (upper)", "en": ["epigastric pain", "gastric pain", "upper stomach pain"], "ur": ["maiday mein dard", "maiday ka dard", "meda dard"]},
+    {"id": "stomach_pain", "display": "Stomach pain (upper)", "en": ["epigastric pain", "gastric pain", "upper stomach pain", "upper abdominal pain", "pain in upper abdomen", "pain under the ribs"], "ur": ["maiday mein dard", "maiday ka dard", "meda dard", "pait ke upar dard"]},
     {"id": "polyuria", "display": "Polyuria", "en": ["frequent urination", "passing a lot of urine", "urinating often"], "ur": ["bar bar pishab", "baar baar pishab", "bar bar peshab", "baar baar peshab", "zyada pishab", "zyada peshab"]},
-    {"id": "visual_disturbances", "display": "Visual disturbances", "en": ["double vision", "vision loss", "loss of vision", "change in vision"], "ur": ["do do nazar aana", "nazar chali gayi", "dikhai dena band", "nazar nahi aata"]}
+    {"id": "visual_disturbances", "display": "Visual disturbances", "en": ["double vision", "vision loss", "loss of vision", "change in vision"], "ur": ["do do nazar aana", "nazar chali gayi", "dikhai dena band", "nazar nahi aata"]},
+    {"id": "severe_headache", "display": "Very severe headache", "en": ["extremely bad headache"], "ur": ["bohat shadeed sar dard"]}
   ],
   "multi": [
     {"terms": ["peeliya", "piliya", "yarqan", "jaundice"], "ids": ["yellowish_skin", "yellowing_of_eyes"]},
-    {"terms": ["jaaray ke saath bukhar"], "ids": ["chills", "fever"]}
+    {"terms": ["jaaray ke saath bukhar"], "ids": ["chills", "fever"]},
+    {"terms": ["severe headache", "worst headache", "terrible headache", "shadeed sar dard", "bohat tez sar dard"], "ids": ["headache", "severe_headache"]}
   ],
   "fever": {"id": "fever", "terms": ["bukhar", "bukhaar", "fever", "temperature"], "high": "high_fever", "mild": "mild_fever", "question": "Bukhar tez hai ya halka?"},
   "negation": {

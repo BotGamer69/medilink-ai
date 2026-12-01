@@ -57,3 +57,10 @@ rules:
      source: "https://www.cdc.gov/diabetes/about/low-blood-sugar-hypoglycemia.html"}
   - {id: diabetic_ketoacidosis, all: [diabetes, polyuria], any: [vomiting, abdominal_pain, altered_sensorium],
      then: possible_ketoacidosis, level: EMERGENCY, source: "https://www.nhs.uk/conditions/diabetic-ketoacidosis/"}
+  - {id: pregnancy_severe_bp, all: [pregnancy_bp_severe], then: severe_hypertension_in_pregnancy, level: EMERGENCY,
+     source: "https://www.acog.org/womens-health/faqs/preeclampsia-and-high-blood-pressure-during-pregnancy"}
+  - {id: pregnancy_bp_with_warning_symptoms, all: [pregnancy_bp_high],
+     any: [severe_headache, blurred_and_distorted_vision, visual_disturbances, stomach_pain],
+     then: possible_severe_preeclampsia, level: EMERGENCY, source: "https://www.who.int/news-room/fact-sheets/detail/pre-eclampsia"}
+  - {id: pregnancy_bp_high, all: [pregnancy_bp_high], then: possible_preeclampsia, level: URGENT,
+     source: "https://www.who.int/news-room/fact-sheets/detail/pre-eclampsia"}

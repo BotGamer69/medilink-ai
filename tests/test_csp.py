@@ -45,6 +45,7 @@ def test_pregnancy_removes_urinary_infection_options(week, removed, chosen):
     ({"age": 30, "sex": "male"}, False),
     ({"sex": "male"}, False),
     ({"sex": "female", "pregnant": False}, False),
+    ({"age": 11, "sex": "female", "pregnant": False}, False),
 ])
 def test_unknown_pregnancy_status_counts_only_where_pregnancy_is_possible(patient, possibly_pregnant):
     result = solve(["Hypertension"], patient)
@@ -112,3 +113,10 @@ def test_search_backtracks_and_forward_checks_interacting_choices():
 def test_no_consistent_assignment_refers():
     result = solve(["d"], ADULT, table={"d": [slot("a", "ibuprofen"), slot("b", "lisinopril")]})
     assert result["refer"] and result["plan"] is None
+
+
+@pytest.mark.parametrize("patient", [
+    {"age": 11, "sex": "female"}, {"age": 13}, {"age": 51, "sex": "female"}, {"age": 70}, {"age": 30, "sex": "male"}])
+def test_a_recorded_pregnancy_counts_at_any_age(patient):
+    result = solve([UTI], {**patient, "pregnant": True, "pregnancy_week": 20})
+    assert set(struck(result)) == {"Ciprofloxacin"} and all("pregnan" in c for c in struck(result).values())

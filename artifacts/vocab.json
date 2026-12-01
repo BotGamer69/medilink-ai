@@ -699,12 +699,16 @@
    "en": [
     "epigastric pain",
     "gastric pain",
-    "upper stomach pain"
+    "upper stomach pain",
+    "upper abdominal pain",
+    "pain in upper abdomen",
+    "pain under the ribs"
    ],
    "ur": [
     "maiday mein dard",
     "maiday ka dard",
-    "meda dard"
+    "meda dard",
+    "pait ke upar dard"
    ]
   },
   {
@@ -739,6 +743,16 @@
     "dikhai dena band",
     "nazar nahi aata"
    ]
+  },
+  {
+   "id": "severe_headache",
+   "display": "Very severe headache",
+   "en": [
+    "extremely bad headache"
+   ],
+   "ur": [
+    "bohat shadeed sar dard"
+   ]
   }
  ],
  "multi": [
@@ -761,6 +775,19 @@
    "ids": [
     "chills",
     "fever"
+   ]
+  },
+  {
+   "terms": [
+    "severe headache",
+    "worst headache",
+    "terrible headache",
+    "shadeed sar dard",
+    "bohat tez sar dard"
+   ],
+   "ids": [
+    "headache",
+    "severe_headache"
    ]
   }
  ],

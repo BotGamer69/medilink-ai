@@ -14,7 +14,8 @@ def test_forty_entries_with_valid_ids():
     assert len(IDS) == len(set(IDS)) == 40
     assert set(IDS) <= SYMPTOMS
     only = [v["id"] for v in VOCAB["triage_only"]]
-    assert len(only) == len(set(only)) and set(only) <= SYMPTOMS - set(IDS)
+    assert len(only) == len(set(only)) and not set(only) & set(IDS)
+    assert set(only) - {"severe_headache"} <= SYMPTOMS  # the one sign the dataset has no column for
 
 
 def test_every_entry_has_both_languages():
@@ -27,7 +28,7 @@ def test_only_the_multi_list_maps_a_term_to_several_ids():
     per_entry += [set(words) for words in VOCAB["negation"].values()]
     counts = Counter(t for terms in per_entry for t in terms)
     assert max(counts.values()) == 1, [t for t, c in counts.items() if c > 1]
-    valid = set(IDS) | {VOCAB["fever"]["id"]}
+    valid = set(IDS) | {VOCAB["fever"]["id"], "severe_headache"}
     assert all(len(m["ids"]) >= 2 and set(m["ids"]) <= valid for m in VOCAB["multi"])
 
 

@@ -12,11 +12,11 @@ LIMITS = {"min_age": ("age", "age under {}"), "min_weight_kg": ("weight", "weigh
 
 
 def _pregnancy(rule, patient: dict) -> str | None:
-    """Only for someone who could be a female of child-bearing age; then unknown status or week counts
-    against the option."""
+    """A recorded pregnancy counts at any age. Unknown status counts only for someone who could be a female of
+    child-bearing age; then unknown status or week counts against the option."""
     (youngest, oldest), age = KB["pregnancy_ages"], patient.get("age")
-    if (patient.get("sex") == "male" or patient.get("pregnant") is False
-            or (age is not None and not youngest <= age < oldest + 1)):
+    if patient.get("pregnant") is not True and (patient.get("sex") == "male" or patient.get("pregnant") is False
+                                                or (age is not None and not youngest <= age < oldest + 1)):
         return None
     if not patient.get("pregnant"):
         return "pregnancy status unknown"

@@ -19,8 +19,10 @@ def _result(row: dict) -> dict:
             "facts": [row["fact"]] if "fact" in row else []}
 
 
-def blood_pressure(systolic: float, diastolic: float, scheme: str = CFG["chronic"]["bp_scheme"]) -> dict:
-    rows = [BP["crisis"], *BP["schemes"][scheme]["categories"]]
+def blood_pressure(systolic: float, diastolic: float, scheme: str = CFG["chronic"]["bp_scheme"],
+                   pregnant: bool | None = None) -> dict:
+    """Adult scheme categories; when pregnancy is recorded, the pregnancy thresholds instead."""
+    rows = BP["pregnancy"]["categories"] if pregnant else [BP["crisis"], *BP["schemes"][scheme]["categories"]]
     return _result(next(r for r in rows if systolic >= r["systolic"]
                         or (r["diastolic"] is not None and diastolic >= r["diastolic"])))
 
@@ -45,7 +47,7 @@ def screen(visits: list, age: float | None = None, pregnant: bool | None = None,
     now = {k: v for k, v in visits[-1].items() if v is not None}
     results = {test: glucose(now[test], test) for test in GLUCOSE["tests"] if test in now}
     if "systolic_bp" in now and "diastolic_bp" in now:
-        results["blood_pressure"] = blood_pressure(now["systolic_bp"], now["diastolic_bp"], scheme)
+        results["blood_pressure"] = blood_pressure(now["systolic_bp"], now["diastolic_bp"], scheme, pregnant)
     outside = pregnant or (age is not None and age < CHRONIC["adult_age"])
     return {"results": results, "facts": sorted({f for r in results.values() for f in r["facts"]}),
             "trends": trends(visits), "warnings": [MESSAGES["outside"]] if outside else []}

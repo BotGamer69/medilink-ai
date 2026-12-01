@@ -102,10 +102,39 @@ def test_trends(values, rising):
         assert trends([{measure: v} for v in values]) == ([f"rising_{measure}"] if rising else [])
 
 
-@pytest.mark.parametrize("patient,warned", [({"age": 17}, True), ({"pregnant": True}, True), ({"age": 18}, False)])
-def test_children_and_pregnancy_are_warned_but_facts_still_raised(patient, warned):
+@pytest.mark.parametrize("patient,warned,facts", [
+    ({"age": 17}, True, ["bp_crisis"]), ({"pregnant": True}, True, ["pregnancy_bp_severe"]),
+    ({"age": 18}, False, ["bp_crisis"])])
+def test_children_and_pregnancy_are_warned_but_facts_still_raised(patient, warned, facts):
     r = screen([{"systolic_bp": 200, "diastolic_bp": 100, "hba1c": None}], **patient)
-    assert bool(r["warnings"]) is warned and r["facts"] == ["bp_crisis"] and list(r["results"]) == ["blood_pressure"]
+    assert bool(r["warnings"]) is warned and r["facts"] == facts and list(r["results"]) == ["blood_pressure"]
+
+
+WARNING_SIGNS = ["severe_headache", "blurred_and_distorted_vision", "visual_disturbances", "stomach_pain"]
+
+
+@pytest.mark.parametrize("systolic,diastolic,symptoms,level,concludes", [
+    (139, 89, [], "ROUTINE", None),
+    (139, 89, ["severe_headache"], "ROUTINE", None),
+    (140, 89, [], "URGENT", "possible_preeclampsia"),
+    (120, 90, [], "URGENT", "possible_preeclampsia"),
+    (159, 109, [], "URGENT", "possible_preeclampsia"),
+    (159, 109, ["headache"], "URGENT", "possible_preeclampsia"),
+    *[(140, 90, [s], "EMERGENCY", "possible_severe_preeclampsia") for s in WARNING_SIGNS],
+    (160, 80, [], "EMERGENCY", "severe_hypertension_in_pregnancy"),
+    (120, 110, [], "EMERGENCY", "severe_hypertension_in_pregnancy"),
+    (200, 130, [], "EMERGENCY", "severe_hypertension_in_pregnancy"),
+])
+def test_pregnancy_blood_pressure_tiers(systolic, diastolic, symptoms, level, concludes):
+    r = screen([{"systolic_bp": systolic, "diastolic_bp": diastolic}], pregnant=True)
+    t = triage([*r["facts"], *symptoms])
+    assert t["level"] == level and (concludes in [s["concludes"] for s in t["proof"]] if concludes else not t["proof"])
+
+
+def test_pregnancy_thresholds_apply_only_when_pregnancy_is_recorded():
+    visit = [{"systolic_bp": 150, "diastolic_bp": 95}]
+    assert screen(visit, pregnant=False)["facts"] == screen(visit, pregnant=None)["facts"] == []
+    assert screen(visit, pregnant=True)["facts"] == ["pregnancy_bp_high"]
 
 
 @pytest.mark.parametrize("age,band", [(18, 1), (24, 1), (25, 2), (29, 2), (30, 3), (60, 9), (79, 12), (80, 13), (99, 13)])
