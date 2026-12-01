@@ -11,6 +11,7 @@
    "files": [
     "model.json",
     "conformal.json",
+    "likelihoods.json",
     "vocab.json"
    ],
    "alternative": "naive_bayes.npz"

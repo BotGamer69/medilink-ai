@@ -1,0 +1,105 @@
+# Treatment options per disease (dataset class names) for the constraint solver. No doses.
+# Each slot needs one option unless it is optional. Constraints on an option:
+#   avoid: reason it must not be used for this disease
+#   pregnancy: avoid | {from_week: N} | {before_week: N}
+#   min_age: years
+#   avoid_conditions: patient conditions that rule it out
+#   avoid_symptoms: present symptoms that rule it out
+# Allergies and interactions come from medications.json through `ingredients`.
+# `source` supports the option; `limits` lists the pages that support its constraints.
+diseases:
+  Dengue:
+    - slot: fever and pain relief
+      options:
+        - {label: Paracetamol, ingredients: [paracetamol], source: "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue"}
+        - {label: Ibuprofen, ingredients: [ibuprofen], avoid: raises bleeding risk in dengue,
+           source: "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue"}
+        - {label: Aspirin, ingredients: [aspirin], avoid: raises bleeding risk in dengue,
+           source: "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue"}
+  Malaria:
+    - slot: antimalarial (confirm species by test)
+      options:
+        - {label: Artemether + lumefantrine (P. falciparum), ingredients: [artemether, lumefantrine],
+           source: "https://api.fda.gov/drug/label.json?search=set_id:%227866ec19-dfac-47d4-a53f-511a12643cbf%22"}
+        - {label: Chloroquine (P. vivax only where still sensitive), ingredients: [chloroquine],
+           source: "https://www.who.int/news-room/fact-sheets/detail/malaria"}
+    - slot: relapse prevention (P. vivax or ovale only)
+      optional: true
+      options:
+        - {label: Primaquine after a G6PD test, ingredients: [primaquine], pregnancy: avoid, avoid_conditions: [g6pd_deficiency],
+           source: "https://www.who.int/news-room/fact-sheets/detail/malaria",
+           limits: ["https://api.fda.gov/drug/label.json?search=set_id:%2209531382-2e06-4164-a7e1-169a1488788a%22"]}
+  Typhoid:
+    - slot: antibiotic (send blood culture first)
+      options:
+        - {label: Azithromycin, ingredients: [azithromycin],
+           source: "https://www.who.int/emergencies/disease-outbreak-news/item/27-december-2018-typhoid-pakistan-en"}
+        - {label: Ciprofloxacin, ingredients: [ciprofloxacin], avoid: extensively drug resistant typhoid in Pakistan resists fluoroquinolones, pregnancy: avoid,
+           source: "https://www.who.int/emergencies/disease-outbreak-news/item/27-december-2018-typhoid-pakistan-en"}
+        - {label: Cefixime, ingredients: [cefixime], avoid: extensively drug resistant typhoid in Pakistan resists third generation cephalosporins,
+           source: "https://www.who.int/emergencies/disease-outbreak-news/item/27-december-2018-typhoid-pakistan-en"}
+  Tuberculosis:
+    - slot: care pathway
+      options:
+        - {label: "Refer to the TB programme for testing and combination antibiotics", ingredients: [],
+           source: "https://www.who.int/news-room/fact-sheets/detail/tuberculosis"}
+  Pneumonia:
+    - slot: antibiotic
+      options:
+        - {label: Amoxicillin, ingredients: [amoxicillin], source: "https://www.nice.org.uk/guidance/ng250/chapter/Recommendations"}
+        - {label: Doxycycline, ingredients: [doxycycline], pregnancy: avoid, min_age: 12,
+           source: "https://www.nice.org.uk/guidance/ng250/chapter/Recommendations",
+           limits: ["https://www.nhs.uk/medicines/doxycycline/who-can-and-cannot-take-doxycycline/"]}
+        - {label: Clarithromycin, ingredients: [clarithromycin], pregnancy: avoid,
+           source: "https://www.nice.org.uk/guidance/ng250/chapter/Recommendations",
+           limits: ["https://www.nhs.uk/medicines/clarithromycin/pregnancy-breastfeeding-and-fertility-while-taking-clarithromycin/"]}
+  Diabetes:
+    - slot: glucose lowering medicine
+      options:
+        - {label: Metformin, ingredients: [metformin], min_age: 10, avoid_conditions: [kidney_disease, liver_disease],
+           source: "https://www.nhs.uk/medicines/metformin/", limits: ["https://www.nhs.uk/medicines/metformin/who-can-and-cannot-take-metformin/"]}
+        - {label: Gliclazide, ingredients: [gliclazide], pregnancy: avoid, min_age: 12, avoid_conditions: [kidney_disease, liver_disease],
+           source: "https://www.nhs.uk/medicines/gliclazide/",
+           limits: ["https://www.nhs.uk/medicines/gliclazide/who-can-and-cannot-take-gliclazide/",
+                    "https://www.nhs.uk/medicines/gliclazide/pregnancy-breastfeeding-and-fertility-while-taking-gliclazide/"]}
+  Hypertension:
+    - slot: blood pressure medicine
+      options:
+        - {label: Amlodipine, ingredients: [amlodipine], pregnancy: avoid, source: "https://www.nhs.uk/medicines/amlodipine/",
+           limits: ["https://www.nhs.uk/medicines/amlodipine/pregnancy-breastfeeding-and-fertility-while-taking-amlodipine/"]}
+        - {label: Lisinopril, ingredients: [lisinopril], pregnancy: avoid, source: "https://www.nhs.uk/medicines/lisinopril/",
+           limits: ["https://www.nice.org.uk/guidance/ng136/chapter/Recommendations"]}
+        - {label: Losartan, ingredients: [losartan], pregnancy: avoid, source: "https://www.nhs.uk/medicines/losartan/",
+           limits: ["https://www.nice.org.uk/guidance/ng136/chapter/Recommendations"]}
+  Urinary tract infection:
+    - slot: antibiotic (send urine culture in pregnancy)
+      options:
+        - {label: Nitrofurantoin, ingredients: [nitrofurantoin], pregnancy: {from_week: 28}, avoid_conditions: [kidney_disease],
+           source: "https://www.nice.org.uk/guidance/ng109/chapter/Recommendations",
+           limits: ["https://www.nhs.uk/medicines/nitrofurantoin/pregnancy-breastfeeding-and-fertility-while-taking-nitrofurantoin/",
+                    "https://www.nhs.uk/medicines/nitrofurantoin/who-can-and-cannot-take-nitrofurantoin/"]}
+        - {label: Trimethoprim, ingredients: [trimethoprim], pregnancy: {before_week: 13},
+           source: "https://www.nice.org.uk/guidance/ng109/chapter/Recommendations",
+           limits: ["https://www.nhs.uk/medicines/trimethoprim/pregnancy-breastfeeding-and-fertility-while-taking-trimethoprim/"]}
+        - {label: Cefalexin, ingredients: [cefalexin], source: "https://www.nice.org.uk/guidance/ng109/chapter/Recommendations",
+           limits: ["https://www.nhs.uk/medicines/cefalexin/pregnancy-breastfeeding-and-fertility-while-taking-cefalexin/"]}
+        - {label: Ciprofloxacin, ingredients: [ciprofloxacin], pregnancy: avoid, source: "https://www.nhs.uk/medicines/ciprofloxacin/"}
+  Bronchial Asthma:
+    - slot: reliever inhaler
+      options:
+        - {label: Salbutamol inhaler, ingredients: [salbutamol], source: "https://www.nhs.uk/medicines/salbutamol-inhaler/"}
+    - slot: preventer
+      options:
+        - {label: Beclometasone inhaler, ingredients: [beclometasone], source: "https://www.nhs.uk/medicines/beclometasone-inhalers/"}
+        - {label: Montelukast, ingredients: [montelukast], source: "https://www.nhs.uk/medicines/montelukast/"}
+  Gastroenteritis:
+    - slot: rehydration
+      options:
+        - {label: Oral rehydration salts, ingredients: [], source: "https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease"}
+    - slot: short term diarrhoea control
+      optional: true
+      options:
+        - {label: Loperamide, ingredients: [loperamide], pregnancy: avoid, min_age: 12, avoid_conditions: [liver_disease],
+           avoid_symptoms: [bloody_stool, high_fever], source: "https://www.nhs.uk/conditions/diarrhoea-and-vomiting/",
+           limits: ["https://www.nhs.uk/medicines/loperamide/who-can-and-cannot-take-loperamide/",
+                    "https://www.nhs.uk/medicines/loperamide/pregnancy-breastfeeding-and-fertility-while-taking-loperamide/"]}

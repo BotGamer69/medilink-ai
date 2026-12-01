@@ -1,6 +1,8 @@
 """Split conformal prediction with score 1 - p_true, pooled and per group of known-symptom count. numpy only."""
 import numpy as np
 
+NEED_PROMPT = "Kya takleef hai? / What is the main complaint?"
+
 
 def quantile(scores: np.ndarray, alpha: float) -> float:
     """The ceil((n + 1)(1 - alpha))-th smallest score; 1.0 (every class stays in) when n is too small for alpha."""
@@ -31,3 +33,13 @@ def predict_sets(p, known, conf: dict, alpha: float, mondrian: bool = True) -> n
     i, g = conf["alphas"].index(alpha), group_of(known, conf["group_edges"])
     q = np.array(conf["group_q"])[g, i] if mondrian else np.full(len(g), conf["pooled_q"][i])
     return (1 - p <= q[:, None]) & (g >= 0)[:, None]
+
+
+def case_result(p, x, conf: dict, alpha: float) -> dict:
+    """Decision for one case: "need_main_complaint" when no symptom is present (only "no" answers or nothing),
+    "refer" when the set is empty, else "set" with class indices, most probable first."""
+    if not (x == 1).any():
+        return {"status": "need_main_complaint", "prompt": NEED_PROMPT, "diseases": []}
+    keep = predict_sets(p[None], np.array([np.count_nonzero(x)]), conf, alpha)[0]
+    diseases = [int(i) for i in np.argsort(-p, kind="stable") if keep[i]]
+    return {"status": "set" if diseases else "refer", "diseases": diseases}

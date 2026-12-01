@@ -49,7 +49,8 @@ def test_empty_set_means_refer():
 
 
 def test_runtime_modules_need_numpy_only():
-    code = ("import sys, ai.conformal, ai.infer_numpy, ai.explain; "
+    code = ("import sys, ai.conformal, ai.infer_numpy, ai.explain, ai.reasoning.csp, ai.reasoning.info_gain, "
+            "ai.reasoning.news2, ai.reasoning.triage, ai.reasoning.symptom_parser; "
             "print([m for m in ('torch', 'pandas', 'sklearn') if m in sys.modules])")
     out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "[]"

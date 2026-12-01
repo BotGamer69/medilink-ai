@@ -1,0 +1,222 @@
+{
+ "sources": {
+  "scoring": "https://www.rcp.ac.uk/media/alxev00t/news2-chart-1_the-news-scoring-system_0_0.pdf",
+  "thresholds": "https://www.rcp.ac.uk/media/2acdezkd/news2-chart-2_news-thresholds-and-triggers_0.pdf"
+ },
+ "not_for": "adults only; not validated for children under 16 or in pregnancy",
+ "parameters": {
+  "respiration_rate": {
+   "decimals": 0,
+   "bands": [
+    [
+     8,
+     3
+    ],
+    [
+     11,
+     1
+    ],
+    [
+     20,
+     0
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     null,
+     3
+    ]
+   ]
+  },
+  "spo2_scale1": {
+   "decimals": 0,
+   "bands": [
+    [
+     91,
+     3
+    ],
+    [
+     93,
+     2
+    ],
+    [
+     95,
+     1
+    ],
+    [
+     null,
+     0
+    ]
+   ]
+  },
+  "spo2_scale2_air": {
+   "decimals": 0,
+   "bands": [
+    [
+     83,
+     3
+    ],
+    [
+     85,
+     2
+    ],
+    [
+     87,
+     1
+    ],
+    [
+     null,
+     0
+    ]
+   ]
+  },
+  "spo2_scale2_oxygen": {
+   "decimals": 0,
+   "bands": [
+    [
+     83,
+     3
+    ],
+    [
+     85,
+     2
+    ],
+    [
+     87,
+     1
+    ],
+    [
+     92,
+     0
+    ],
+    [
+     94,
+     1
+    ],
+    [
+     96,
+     2
+    ],
+    [
+     null,
+     3
+    ]
+   ]
+  },
+  "systolic_bp": {
+   "decimals": 0,
+   "bands": [
+    [
+     90,
+     3
+    ],
+    [
+     100,
+     2
+    ],
+    [
+     110,
+     1
+    ],
+    [
+     219,
+     0
+    ],
+    [
+     null,
+     3
+    ]
+   ]
+  },
+  "pulse": {
+   "decimals": 0,
+   "bands": [
+    [
+     40,
+     3
+    ],
+    [
+     50,
+     1
+    ],
+    [
+     90,
+     0
+    ],
+    [
+     110,
+     1
+    ],
+    [
+     130,
+     2
+    ],
+    [
+     null,
+     3
+    ]
+   ]
+  },
+  "temperature": {
+   "decimals": 1,
+   "bands": [
+    [
+     35.0,
+     3
+    ],
+    [
+     36.0,
+     1
+    ],
+    [
+     38.0,
+     0
+    ],
+    [
+     39.0,
+     1
+    ],
+    [
+     null,
+     2
+    ]
+   ]
+  }
+ },
+ "on_oxygen_score": 2,
+ "consciousness": {
+  "A": 0,
+  "C": 3,
+  "V": 3,
+  "P": 3,
+  "U": 3
+ },
+ "responses": [
+  {
+   "min_total": 7,
+   "risk": "high",
+   "response": "Urgent or emergency response",
+   "fact": "news2_high"
+  },
+  {
+   "min_total": 5,
+   "risk": "medium",
+   "response": "Key threshold for urgent response",
+   "fact": "news2_medium"
+  },
+  {
+   "red_score": 3,
+   "risk": "low-medium",
+   "response": "Urgent ward-based response",
+   "fact": "news2_red_score"
+  },
+  {
+   "min_total": 0,
+   "risk": "low",
+   "response": "Ward-based response",
+   "fact": null
+  }
+ ]
+}

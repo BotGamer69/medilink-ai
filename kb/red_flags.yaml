@@ -1,0 +1,45 @@
+# Forward chaining rules. A rule fires when every fact in `all` holds and, if `any` is given, at least one of
+# those holds too; it then adds `then` to the facts. Facts are present symptom ids, NEWS2 facts, patient
+# conditions ("diabetes") and conclusions of earlier rules. Rules with a level are red flags.
+# Sources are the pages the signs were taken from; the way signs are combined into rules is ours.
+rules:
+  - {id: stroke_signs, any: [weakness_of_one_body_side, slurred_speech], then: possible_stroke, level: EMERGENCY,
+     source: "https://www.nhs.uk/conditions/stroke/symptoms/"}
+  - {id: chest_pain_with_warning_signs, all: [chest_pain], any: [breathlessness, sweating, nausea, vomiting, fast_heart_rate, dizziness],
+     then: possible_heart_attack, level: EMERGENCY, source: "https://www.nhs.uk/conditions/heart-attack/symptoms/"}
+  - {id: chest_pain, all: [chest_pain], then: chest_pain_needs_review, level: URGENT,
+     source: "https://www.nhs.uk/conditions/chest-pain/"}
+  - {id: sudden_confusion, any: [altered_sensorium], then: acute_confusion, level: EMERGENCY,
+     source: "https://www.nhs.uk/conditions/shortness-of-breath/"}
+  - {id: unresponsive, any: [coma], then: unresponsive_patient, level: EMERGENCY,
+     source: "https://www.nhs.uk/conditions/heart-attack/symptoms/"}
+  - {id: confusion_with_fever, all: [acute_confusion, high_fever], then: possible_sepsis, level: EMERGENCY,
+     source: "https://www.nhs.uk/conditions/sepsis/"}
+  - {id: stiff_neck_with_fever, all: [stiff_neck, high_fever], then: possible_meningitis, level: EMERGENCY,
+     source: "https://www.nhs.uk/conditions/meningitis/"}
+  - {id: stomach_bleeding, any: [stomach_bleeding], then: gastrointestinal_bleed, level: EMERGENCY,
+     source: "https://www.nhs.uk/conditions/vomiting-blood/"}
+  - {id: coughing_blood_with_distress, all: [blood_in_sputum], any: [breathlessness, chest_pain, fast_heart_rate],
+     then: possible_lung_emergency, level: EMERGENCY, source: "https://www.nhs.uk/conditions/coughing-up-blood/"}
+  - {id: coughing_blood, all: [blood_in_sputum], then: haemoptysis, level: URGENT,
+     source: "https://www.nhs.uk/conditions/coughing-up-blood/"}
+  - {id: bloody_stool, all: [bloody_stool], then: bleeding_from_bowel, level: URGENT,
+     source: "https://www.nhs.uk/conditions/bleeding-from-the-bottom-rectal-bleeding/"}
+  - {id: jaundice, any: [yellowish_skin, yellowing_of_eyes], then: jaundiced, level: URGENT,
+     source: "https://www.nhs.uk/conditions/jaundice/"}
+  - {id: dehydration_signs, any: [dehydration, sunken_eyes], then: dehydrated, level: URGENT,
+     source: "https://www.nhs.uk/conditions/dehydration/"}
+  - {id: dehydration_with_confusion, all: [dehydrated, acute_confusion], then: severe_dehydration, level: EMERGENCY,
+     source: "https://www.nhs.uk/conditions/dehydration/"}
+  - {id: dengue_pattern, all: [high_fever, pain_behind_the_eyes], then: possible_dengue,
+     source: "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue"}
+  - {id: dengue_warning_signs, all: [possible_dengue], any: [abdominal_pain, stomach_pain, vomiting, restlessness],
+     then: dengue_warning, level: EMERGENCY, source: "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue"}
+  - {id: headache_with_vision_change, all: [headache], any: [blurred_and_distorted_vision, visual_disturbances],
+     then: headache_needs_review, level: URGENT, source: "https://www.nhs.uk/conditions/headaches/"}
+  - {id: news2_high, all: [news2_high], then: physiological_emergency, level: EMERGENCY,
+     source: "https://www.rcp.ac.uk/media/2acdezkd/news2-chart-2_news-thresholds-and-triggers_0.pdf"}
+  - {id: news2_urgent, any: [news2_medium, news2_red_score], then: physiological_warning, level: URGENT,
+     source: "https://www.rcp.ac.uk/media/2acdezkd/news2-chart-2_news-thresholds-and-triggers_0.pdf"}
+  - {id: diabetic_ketoacidosis, all: [diabetes, polyuria], any: [vomiting, abdominal_pain, altered_sensorium],
+     then: possible_ketoacidosis, level: EMERGENCY, source: "https://www.nhs.uk/conditions/diabetic-ketoacidosis/"}

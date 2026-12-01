@@ -46,3 +46,10 @@ net:
 parser:
   fever_high_f: 101.0               # plain "bukhar" with a temperature at or above this is high_fever
   fever_high_c: 38.3
+
+infogain:
+  top_k: 6                 # candidate diseases: the conformal set plus this many most probable
+  min_questions: 3         # a one-disease set stops the questions only after this many
+  max_questions: 8
+  min_gain_bits: 0.05      # stop when no question gains more than this
+  smoothing: 0.1           # Laplace count for P(symptom | disease), about 4 training patients per disease
