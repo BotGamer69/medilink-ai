@@ -16,6 +16,17 @@ masking:
   eval_copies: 10                   # seeded masked copies per patient per level
   eval_seed: 7
 
+conformal:                          # calibration and coverage masks only; other evaluation keeps eval_say_no
+  alphas: [0.05, 0.1, 0.2]
+  alpha: 0.1                        # default: sets aim to contain the true disease 90% of the time
+  say_no: [0, 10]                   # "said no" count drawn per masked copy
+  calib_seed: 23                    # seed of the calibration masks
+  group_edges: [1, 3, 5]            # lower edges of known-symptom groups: 1-2, 3-4, 5+ (0 known means refer)
+  min_group_patients: 20            # fewer distinct calibration patients than this: use the pooled threshold
+
+explain:
+  tree_depth: 3
+
 baselines:
   train_copies: 20                  # freshly masked copies of each training patient
   rf_trees: 300

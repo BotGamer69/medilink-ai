@@ -1,0 +1,33 @@
+"""Split conformal prediction with score 1 - p_true, pooled and per group of known-symptom count. numpy only."""
+import numpy as np
+
+
+def quantile(scores: np.ndarray, alpha: float) -> float:
+    """The ceil((n + 1)(1 - alpha))-th smallest score; 1.0 (every class stays in) when n is too small for alpha."""
+    k = int(np.ceil(round((len(scores) + 1) * (1 - alpha), 9)))  # round: float noise must not add a rank
+    return float(np.sort(scores)[k - 1]) if k <= len(scores) else 1.0
+
+
+def group_of(known: np.ndarray, edges: list) -> np.ndarray:
+    """Group index per row from its count of known symptoms (present + said no); -1 when nothing is known."""
+    return np.searchsorted(edges, known, side="right") - 1
+
+
+def calibrate(p, y, known, patient, alphas, edges, min_patients) -> dict:
+    """Thresholds per alpha, pooled and per group; a group with too few distinct patients gets the pooled one."""
+    score = 1 - p[np.arange(len(y)), y]
+    g = group_of(known, edges)
+    pooled = [quantile(score, a) for a in alphas]
+    patients = [len(np.unique(patient[g == i])) for i in range(len(edges))]
+    group_q = [[quantile(score[g == i], a) for a in alphas] if n >= min_patients else pooled
+               for i, n in enumerate(patients)]
+    return {"alphas": list(alphas), "group_edges": list(edges), "pooled_q": pooled, "group_q": group_q,
+            "group_patients": patients, "min_group_patients": min_patients}
+
+
+def predict_sets(p, known, conf: dict, alpha: float, mondrian: bool = True) -> np.ndarray:
+    """Boolean (rows, classes): classes with 1 - p within the threshold. An empty row means refer;
+    a row with no known symptom is always empty."""
+    i, g = conf["alphas"].index(alpha), group_of(known, conf["group_edges"])
+    q = np.array(conf["group_q"])[g, i] if mondrian else np.full(len(g), conf["pooled_q"][i])
+    return (1 - p <= q[:, None]) & (g >= 0)[:, None]

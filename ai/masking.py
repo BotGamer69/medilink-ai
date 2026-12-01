@@ -30,8 +30,11 @@ def train_mask(X: np.ndarray, rng: np.random.Generator, hide=M["train_hide"], sa
 
 
 def eval_mask(X: np.ndarray, level: float, seed: int, copies=M["eval_copies"], say_no=M["eval_say_no"]) -> np.ndarray:
-    """Seeded masking for calib and test: `copies` masked rows per patient, grouped by patient (labels: np.repeat(y, copies))."""
+    """Seeded masking for evaluation: `copies` masked rows per patient, grouped by patient (labels: np.repeat(y, copies)).
+    say_no is a fixed count, or a [low, high] range to draw each copy's count from."""
+    rng = np.random.default_rng(seed)
     Xr = np.repeat(X, copies, axis=0)
     n = Xr.sum(axis=1)
     k_hide = np.minimum(np.floor(level * n + 0.5), n - 1)
-    return _mask(Xr, np.random.default_rng(seed), k_hide, np.full(len(Xr), say_no))
+    k_no = np.full(len(Xr), say_no) if np.isscalar(say_no) else rng.integers(say_no[0], say_no[1] + 1, size=len(Xr))
+    return _mask(Xr, rng, k_hide, k_no)

@@ -51,6 +51,22 @@ def test_eval_mask(level):
     assert ((out == -1).sum(axis=1) == M["eval_say_no"]).all()
 
 
+def test_eval_mask_draws_said_no_from_a_range():
+    out = eval_mask(X, 0.5, seed=7, say_no=[0, 10])
+    assert set((out == -1).sum(axis=1)) == set(range(11))
+    assert np.array_equal(out, eval_mask(X, 0.5, seed=7, say_no=[0, 10]))
+
+
+@pytest.mark.parametrize("say_no", [10, 131, [0, 10]])  # 131 asks for more "no" answers than there are absent symptoms
+def test_said_no_never_on_a_present_symptom(say_no):
+    """Holds for hidden present symptoms too: they become 0, never -1."""
+    train = train_mask(X, np.random.default_rng(4), say_no=np.ravel(say_no)[[0, -1]])  # train takes a [low, high] range
+    assert not ((X == 1) & (train == -1)).any()
+    for level in M["eval_levels"]:
+        out = eval_mask(X, level, seed=7, say_no=say_no)
+        assert not ((np.repeat(X, M["eval_copies"], axis=0) == 1) & (out == -1)).any()
+
+
 @pytest.mark.parametrize("level", M["eval_levels"][1:])
 def test_eval_mask_seeded(level):
     assert np.array_equal(eval_mask(X, level, seed=7), eval_mask(X, level, seed=7))

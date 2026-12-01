@@ -1,0 +1,19 @@
+{
+ "current": "1.0.0",
+ "models": [
+  {
+   "version": "1.0.0",
+   "type": "three-state MLP, temperature scaled",
+   "split_seed": 42,
+   "temperature": 0.814606485494606,
+   "symptoms": 131,
+   "classes": 41,
+   "files": [
+    "model.json",
+    "conformal.json",
+    "vocab.json"
+   ],
+   "alternative": "naive_bayes.npz"
+  }
+ ]
+}

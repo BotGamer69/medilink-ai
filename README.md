@@ -47,3 +47,12 @@ The splits in `data\processed\` are generated files and are not in git. Rebuild 
 ```
 .venv\Scripts\python -m pytest -q --tb=short
 ```
+
+## Models and evaluation
+
+```
+.venv\Scripts\python -m ai.baselines       # baseline classifiers (eval\baselines.csv)
+.venv\Scripts\python -m ai.tristate_net    # three-state network (eval\tristate.csv)
+.venv\Scripts\python -m ai.export          # runtime artifacts (artifacts\)
+.venv\Scripts\python -m ai.coverage        # conformal coverage and set size (eval\conformal.csv)
+```
