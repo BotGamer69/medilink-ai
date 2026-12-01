@@ -40,6 +40,11 @@ def load_splits(seed: int):
             for k, p in parts.items()}, classes
 
 
+def symptom_names() -> list[str]:
+    """Symptom column order of the matrix, shared by every saved model."""
+    return list(build_matrix(ROOT / CFG["paths"]["raw"]).columns[1:])
+
+
 def main():
     full = build_matrix(ROOT / CFG["paths"]["raw"])
     df = full.drop_duplicates().reset_index(drop=True)

@@ -6,8 +6,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import CategoricalNB
 from sklearn.tree import DecisionTreeClassifier
 
+from ai.calibrate import softmax
 from ai.config import CFG, ROOT
-from ai.data_prep import load_splits
+from ai.data_prep import load_splits, symptom_names
 from ai.masking import M, eval_mask, train_mask
 from ai.metrics import evaluate
 
@@ -60,17 +61,44 @@ def run_seed(seed):
     return pd.DataFrame(rows)
 
 
-def main():
-    runs = pd.concat([run_seed(s) for s in CFG["split"]["seeds"]])
-    agg = runs.groupby(["model", "hidden"], sort=False)[list(METRICS)].agg(["mean", "std"])
+def save_nb(model, path, symptoms, classes):
+    """Write a fitted ShiftedNB as plain arrays, usable without scikit-learn."""
+    np.savez(path, class_log_prior=model.class_log_prior_, feature_log_prob=np.stack(model.feature_log_prob_),
+             classes=np.array(classes)[model.classes_], symptoms=np.array(symptoms), version=CFG["model_version"])
+
+
+def nb_proba(nb, X):
+    """Posteriors from saved arrays: log prior plus, per symptom, the log probability of its state (-1, 0, 1)."""
+    flp = nb["feature_log_prob"]  # (symptoms, classes, 3 states)
+    return softmax(nb["class_log_prior"] + flp[np.arange(len(flp)), :, X.astype(int) + 1].sum(axis=1))
+
+
+def export_nb(path, seed=CFG["split"]["seed"]):
+    """Fit Naive Bayes exactly as in the comparison for one split seed and save it."""
+    parts, classes = load_splits(seed)
+    save_nb(ShiftedNB().fit(*masked_train(*parts["train"], seed)), path, symptom_names(), classes)
+
+
+def aggregate(runs, cols=METRICS):
+    """Mean and std over split seeds per model and hidden level, columns named <metric>_mean, <metric>_std."""
+    agg = runs.groupby(["model", "hidden"], sort=False)[list(cols)].agg(["mean", "std"])
     agg.columns = [f"{m}_{s}" for m, s in agg.columns]
-    agg = agg.reset_index()
+    return agg.reset_index()
+
+
+def show(agg, cols=METRICS):
+    """Compact 'mean ± std' table."""
+    out = pd.DataFrame({"model": agg.model, "hidden %": (agg.hidden * 100).astype(int)})
+    for m in cols:
+        out[m] = [f"{a:.3f} ± {b:.3f}" for a, b in zip(agg[f"{m}_mean"], agg[f"{m}_std"])]
+    return out.to_string(index=False)
+
+
+def main():
+    agg = aggregate(pd.concat([run_seed(s) for s in CFG["split"]["seeds"]]))
     (ROOT / "eval").mkdir(exist_ok=True)
     agg.to_csv(ROOT / "eval" / "baselines.csv", index=False)
-    show = pd.DataFrame({"model": agg.model, "hidden %": (agg.hidden * 100).astype(int)})
-    for m in METRICS:
-        show[m] = [f"{a:.3f} ± {b:.3f}" for a, b in zip(agg[f"{m}_mean"], agg[f"{m}_std"])]
-    print(show.to_string(index=False))
+    print(show(agg))
 
 
 if __name__ == "__main__":

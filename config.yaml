@@ -20,6 +20,18 @@ baselines:
   train_copies: 20                  # freshly masked copies of each training patient
   rf_trees: 300
 
+model_version: "1.0.0"              # stored in every saved model and with every prediction
+
+net:
+  layers: [128, 64]                 # hidden sizes: 131 -> 128 -> 64 -> 41
+  dropout: 0.3
+  lr: 0.001
+  batch_size: 32
+  max_epochs: 1000                  # one epoch = one freshly masked pass over train
+  patience: 60                      # epochs without a lower val loss before stopping
+  es_seed: 11                       # val masks for early stopping and temperature; differs from masking.eval_seed
+  qualify_top3_50: 0.978            # net must reach this val top-3 at 50% hidden to be considered as main
+
 parser:
   fever_high_f: 101.0               # plain "bukhar" with a temperature at or above this is high_fever
   fever_high_c: 38.3
