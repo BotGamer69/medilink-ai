@@ -3,7 +3,12 @@
   "scoring": "https://www.rcp.ac.uk/media/alxev00t/news2-chart-1_the-news-scoring-system_0_0.pdf",
   "thresholds": "https://www.rcp.ac.uk/media/2acdezkd/news2-chart-2_news-thresholds-and-triggers_0.pdf"
  },
- "not_for": "adults only; not validated for children under 16 or in pregnancy",
+ "min_age": 16,
+ "not_valid": {
+  "risk": "not_valid",
+  "response": "NEWS2 is not valid for this patient: assess vital signs clinically",
+  "fact": "news2_not_valid"
+ },
  "parameters": {
   "respiration_rate": {
    "decimals": 0,

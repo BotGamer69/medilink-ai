@@ -2,11 +2,13 @@
 # Each slot needs one option unless it is optional. Constraints on an option:
 #   avoid: reason it must not be used for this disease
 #   pregnancy: avoid | {from_week: N} | {before_week: N}
-#   min_age: years
+#   min_age: years; min_weight_kg: kilograms (unknown age or weight keeps the option and asks to confirm it)
 #   avoid_conditions: patient conditions that rule it out
 #   avoid_symptoms: present symptoms that rule it out
 # Allergies and interactions come from medications.json through `ingredients`.
 # `source` supports the option; `limits` lists the pages that support its constraints.
+# Pregnancy constraints apply only to patients who could be a female in this age range.
+pregnancy_ages: [12, 50]
 diseases:
   Dengue:
     - slot: fever and pain relief
@@ -19,7 +21,7 @@ diseases:
   Malaria:
     - slot: antimalarial (confirm species by test)
       options:
-        - {label: Artemether + lumefantrine (P. falciparum), ingredients: [artemether, lumefantrine],
+        - {label: Artemether + lumefantrine (P. falciparum), ingredients: [artemether, lumefantrine], min_weight_kg: 5,
            source: "https://api.fda.gov/drug/label.json?search=set_id:%227866ec19-dfac-47d4-a53f-511a12643cbf%22"}
         - {label: Chloroquine (P. vivax only where still sensitive), ingredients: [chloroquine],
            source: "https://www.who.int/news-room/fact-sheets/detail/malaria"}

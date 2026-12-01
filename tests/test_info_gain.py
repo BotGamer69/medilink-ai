@@ -6,7 +6,7 @@ from ai.conformal import NEED_PROMPT, case_result
 from ai.infer_numpy import load_model, predict_proba
 from ai.reasoning.info_gain import LIKELIHOODS, SYMPTOMS, information_gain, next_step
 
-CONF = {"alphas": [0.1], "group_edges": [1], "pooled_q": [0.5], "group_q": [[0.5]]}
+CONF = {"alphas": [0.1], "group_edges": [1], "pooled_q": [0.5], "group_q": [[0.5]], "min_present": 3}
 IG = CFG["infogain"]
 # two diseases, three symptoms: symptom 0 present or absent already, 1 separates the diseases, 2 does not
 LIK = np.array([[0.9, 0.9], [0.95, 0.05], [0.5, 0.5]])
@@ -50,8 +50,8 @@ def test_without_a_present_symptom_asks_for_the_main_complaint(x):
 
 
 def test_case_result_set_and_refer():
-    assert case_result(np.array([0.3, 0.7]), X, {**CONF, "group_q": [[0.8]]}, 0.1) == {"status": "set", "diseases": [1, 0]}
-    assert case_result(np.array([0.5, 0.5]), X, {**CONF, "group_q": [[0.4]]}, 0.1) == {"status": "refer", "diseases": []}
+    assert case_result(np.array([0.3, 0.7]), X, {**CONF, "group_q": [[0.8]]}, 0.1) == {"status": "set", "diseases": [1, 0], "low_evidence": True}
+    assert case_result(np.array([0.5, 0.5]), X, {**CONF, "group_q": [[0.4]]}, 0.1) == {"status": "refer", "diseases": [], "low_evidence": True}
 
 
 def test_exported_likelihoods_drive_a_real_consultation():

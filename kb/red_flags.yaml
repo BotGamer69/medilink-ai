@@ -1,6 +1,7 @@
 # Forward chaining rules. A rule fires when every fact in `all` holds and, if `any` is given, at least one of
 # those holds too; it then adds `then` to the facts. Facts are present symptom ids, NEWS2 facts, patient
-# conditions ("diabetes") and conclusions of earlier rules. Rules with a level are red flags.
+# conditions ("diabetes") and conclusions of earlier rules. Rules with a level are red flags; a `warning` is
+# always shown with the result.
 # Sources are the pages the signs were taken from; the way signs are combined into rules is ours.
 rules:
   - {id: stroke_signs, any: [weakness_of_one_body_side, slurred_speech], then: possible_stroke, level: EMERGENCY,
@@ -41,5 +42,8 @@ rules:
      source: "https://www.rcp.ac.uk/media/2acdezkd/news2-chart-2_news-thresholds-and-triggers_0.pdf"}
   - {id: news2_urgent, any: [news2_medium, news2_red_score], then: physiological_warning, level: URGENT,
      source: "https://www.rcp.ac.uk/media/2acdezkd/news2-chart-2_news-thresholds-and-triggers_0.pdf"}
+  - {id: news2_not_valid, all: [news2_not_valid], then: vital_signs_not_assessed,
+     warning: "Vital signs were not scored (NEWS2 is not valid under 16 or in pregnancy). This is not a low risk result: assess them clinically.",
+     source: "https://www.rcp.ac.uk/media/alxev00t/news2-chart-1_the-news-scoring-system_0_0.pdf"}
   - {id: diabetic_ketoacidosis, all: [diabetes, polyuria], any: [vomiting, abdominal_pain, altered_sensorium],
      then: possible_ketoacidosis, level: EMERGENCY, source: "https://www.nhs.uk/conditions/diabetic-ketoacidosis/"}

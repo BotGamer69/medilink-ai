@@ -41,6 +41,23 @@
     {"id": "obesity", "display": "Obesity", "en": ["overweight"], "ur": ["motapa"]},
     {"id": "back_pain", "display": "Back pain", "en": ["backache"], "ur": ["kamar dard", "kamar mein dard"]}
   ],
+  "triage_only": [
+    {"id": "slurred_speech", "display": "Slurred speech", "en": ["slurring words", "slurred words", "cannot speak properly"], "ur": ["zuban larkharana", "zaban larkharana", "zuban larkhara rahi hai", "bolne mein larkharahat", "bol nahi pa raha", "bol nahi pa rahi"]},
+    {"id": "weakness_of_one_body_side", "display": "Weakness of one body side", "en": ["one side weakness", "weakness on one side", "weakness of one side", "left side weakness", "right side weakness", "face drooping"], "ur": ["ek taraf kamzori", "jism ki ek taraf kamzori", "aadhe jism mein kamzori", "adha jism sunn", "munh terha", "falij", "faalij"]},
+    {"id": "weakness_in_limbs", "display": "Weakness in limbs", "en": ["weak limbs", "weakness in arms", "weakness in legs", "numbness", "numb"], "ur": ["haath paon mein kamzori", "tangon mein kamzori", "bazu mein kamzori", "haath paon sunn", "sunn pan"]},
+    {"id": "altered_sensorium", "display": "Altered sensorium", "en": ["confusion", "confused", "disoriented"], "ur": ["behki behki baatein", "behki behki batein", "behki batein", "hosh o hawas theek nahi"]},
+    {"id": "coma", "display": "Coma", "en": ["unconscious", "unresponsive", "passed out", "not waking up"], "ur": ["behosh", "behoshi", "hosh mein nahi", "hosh nahi"]},
+    {"id": "stiff_neck", "display": "Stiff neck", "en": ["neck stiffness", "neck is stiff"], "ur": ["gardan akri hui", "gardan akar gayi", "gardan mein akrao", "gardan mein akrahat", "gardan akri", "gardan sakht"]},
+    {"id": "stomach_bleeding", "display": "Stomach bleeding", "en": ["vomiting blood", "blood in vomit", "vomited blood"], "ur": ["khoon ki ulti", "khoon ki ultiyan", "ulti mein khoon", "maiday se khoon"]},
+    {"id": "blood_in_sputum", "display": "Blood in sputum", "en": ["coughing blood", "coughing up blood", "blood in cough"], "ur": ["balgham mein khoon", "bulgum mein khoon", "khansi mein khoon", "thook mein khoon"]},
+    {"id": "bloody_stool", "display": "Bloody stool", "en": ["blood in stool", "blood in stools", "black stool"], "ur": ["pakhanay mein khoon", "pakhane mein khoon", "paikhane mein khoon", "potty mein khoon", "dast mein khoon"]},
+    {"id": "dehydration", "display": "Dehydration", "en": ["dehydrated"], "ur": ["pani ki kami", "jism mein pani ki kami"]},
+    {"id": "sunken_eyes", "display": "Sunken eyes", "en": ["eyes sunken"], "ur": ["aankhen dhansi hui", "aankhein andar dhansi", "dhansi hui aankhein", "aankhen andar dhans"]},
+    {"id": "pain_behind_the_eyes", "display": "Pain behind the eyes", "en": ["pain behind eyes", "retro orbital pain"], "ur": ["aankhon ke peeche dard", "aankhon ke pichay dard", "aankh ke peeche dard"]},
+    {"id": "stomach_pain", "display": "Stomach pain (upper)", "en": ["epigastric pain", "gastric pain", "upper stomach pain"], "ur": ["maiday mein dard", "maiday ka dard", "meda dard"]},
+    {"id": "polyuria", "display": "Polyuria", "en": ["frequent urination", "passing a lot of urine", "urinating often"], "ur": ["bar bar pishab", "baar baar pishab", "bar bar peshab", "baar baar peshab", "zyada pishab", "zyada peshab"]},
+    {"id": "visual_disturbances", "display": "Visual disturbances", "en": ["double vision", "vision loss", "loss of vision", "change in vision"], "ur": ["do do nazar aana", "nazar chali gayi", "dikhai dena band", "nazar nahi aata"]}
+  ],
   "multi": [
     {"terms": ["peeliya", "piliya", "yarqan", "jaundice"], "ids": ["yellowish_skin", "yellowing_of_eyes"]},
     {"terms": ["jaaray ke saath bukhar"], "ids": ["chills", "fever"]}

@@ -5,6 +5,11 @@ from ai.reasoning.symptom_parser import FEVER, parse
 FEVERS = ["high_fever", "mild_fever"]
 
 
+def result(present=(), absent=(), triage_present=(), triage_absent=()):
+    return {"present": list(present), "absent": list(absent), "triage_present": list(triage_present),
+            "triage_absent": list(triage_absent), "ambiguous": None}
+
+
 @pytest.mark.parametrize("text, temperature, present", [
     ("102 bukhar", None, ["high_fever"]),
     ("99 bukhar", None, ["mild_fever"]),
@@ -23,7 +28,7 @@ FEVERS = ["high_fever", "mild_fever"]
     ("jaaray ke saath bukhar, 99 tha", None, ["chills", "mild_fever"]),
 ])
 def test_fever_resolved(text, temperature, present):
-    assert parse(text, temperature) == {"present": present, "absent": [], "ambiguous": None}
+    assert parse(text, temperature) == result(present)
 
 
 @pytest.mark.parametrize("text, present", [
@@ -77,7 +82,7 @@ def test_plain_fever_is_ambiguous(text, present):
     ("khansi aur ulti nahi ruk rahi", ["cough", "vomiting"], []),
 ])
 def test_negation(text, present, absent):
-    assert parse(text) == {"present": present, "absent": absent, "ambiguous": None}
+    assert parse(text) == result(present, absent)
 
 
 @pytest.mark.parametrize("text, present", [
@@ -92,3 +97,21 @@ def test_negation(text, present, absent):
 ])
 def test_phrases(text, present):
     assert parse(text)["present"] == present
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("slurred speech and cough", result(["cough"], triage_present=["slurred_speech"])),
+    ("gardan akri hui hai aur tez bukhar", result(["high_fever"], triage_present=["stiff_neck"])),
+    ("no stiff neck", result(triage_absent=["stiff_neck"])),
+    ("khoon ki ulti nahi hui", result(triage_absent=["stomach_bleeding"])),
+    ("denies slurred speech or confusion", result(triage_absent=["altered_sensorium", "slurred_speech"])),
+    ("behosh nahi hua", result(triage_absent=["coma"])),
+    ("mareez hosh mein nahi", result(triage_present=["coma"])),          # the phrase itself contains "nahi"
+    ("nazar nahi aata", result(triage_present=["visual_disturbances"])),
+    ("pani ki kami nahi", result(triage_absent=["dehydration"])),
+    ("pakhanay mein khoon", result(triage_present=["bloody_stool"])),
+    ("jism ki ek taraf kamzori", result(triage_present=["weakness_of_one_body_side"])),  # not plain fatigue
+    ("zuban larkhara rahi hai", result(triage_present=["slurred_speech"])),
+])
+def test_red_flag_symptoms_are_for_triage_only(text, expected):
+    assert parse(text) == expected

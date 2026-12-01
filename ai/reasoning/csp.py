@@ -6,12 +6,17 @@ import yaml
 from ai.config import ROOT
 from ai.reasoning.meds import allergy_terms, allergy_to, interaction, resolve
 
-TREATMENTS = yaml.safe_load((ROOT / "kb" / "treatments.yaml").read_text(encoding="utf-8"))["diseases"]
+KB = yaml.safe_load((ROOT / "kb" / "treatments.yaml").read_text(encoding="utf-8"))
+TREATMENTS = KB["diseases"]
+LIMITS = {"min_age": ("age", "age under {}"), "min_weight_kg": ("weight", "weight under {} kg")}
 
 
 def _pregnancy(rule, patient: dict) -> str | None:
-    """Unknown status or week counts against the option."""
-    if patient.get("sex") == "male" or patient.get("pregnant") is False:
+    """Only for someone who could be a female of child-bearing age; then unknown status or week counts
+    against the option."""
+    (youngest, oldest), age = KB["pregnancy_ages"], patient.get("age")
+    if (patient.get("sex") == "male" or patient.get("pregnant") is False
+            or (age is not None and not youngest <= age < oldest + 1)):
         return None
     if not patient.get("pregnant"):
         return "pregnancy status unknown"
@@ -34,11 +39,9 @@ def _violation(option: dict, patient: dict, allergies: dict, current: list) -> s
             return f"allergy: {a}"
     if "pregnancy" in option and (reason := _pregnancy(option["pregnancy"], patient)):
         return reason
-    if "min_age" in option:
-        if patient.get("age") is None:
-            return "age unknown"
-        if patient["age"] < option["min_age"]:
-            return f"age under {option['min_age']}"
+    for key, (field, text) in LIMITS.items():
+        if key in option and patient.get(field) is not None and patient[field] < option[key]:
+            return text.format(option[key])
     for key, field, label in (("avoid_conditions", "conditions", "condition"),
                               ("avoid_symptoms", "symptoms", "symptom present")):
         if hit := sorted(set(option.get(key, ())) & set(patient.get(field, ()))):
@@ -75,8 +78,9 @@ def _result(plan=None, reason=None, eliminated=(), **extra) -> dict:
 
 def solve(diseases: list, patient: dict, triage_level: str = "ROUTINE", news2_risk: str | None = None,
           table: dict = TREATMENTS) -> dict:
-    """Plan for the doctor's chosen diseases. patient: age, sex, pregnant, pregnancy_week, allergies,
-    conditions, symptoms, current_medicines. Any red flag or a high NEWS2 forces referral."""
+    """Plan for the doctor's chosen diseases. patient: age, weight (kg), sex, pregnant, pregnancy_week, allergies,
+    conditions, symptoms, current_medicines. Any red flag or a high NEWS2 forces referral. "confirm" flags the
+    chosen options whose age or weight limit could not be checked."""
     if news2_risk == "high" or triage_level != "ROUTINE":
         return _result(reason="NEWS2 high: refer" if news2_risk == "high" else f"red flag ({triage_level}): refer")
     if missing := [d for d in diseases if d not in table]:
@@ -114,4 +118,6 @@ def solve(diseases: list, patient: dict, triage_level: str = "ROUTINE", news2_ri
                                        "constraint": f"interaction with chosen {chosen['label']}: {effect}"})
                     break
     plan = {var: found[var]["label"] for var in domains if found[var]}
-    return _result(plan, eliminated=eliminated, **unknown)
+    confirm = {var: "confirm age/weight before use" for var in plan
+               if any(key in found[var] and patient.get(field) is None for key, (field, _) in LIMITS.items())}
+    return _result(plan, eliminated=eliminated, confirm=confirm, **unknown)

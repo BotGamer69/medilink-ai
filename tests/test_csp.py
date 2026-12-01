@@ -31,11 +31,43 @@ def test_pregnancy_removes_urinary_infection_options(week, removed, chosen):
     assert list(result["plan"].values()) == [chosen] and not result["refer"]
 
 
-def test_unknown_pregnancy_status_is_not_treated_as_not_pregnant():
-    result = solve(["Hypertension"], {"age": 30, "sex": "female"})
-    assert result["refer"] and result["plan"] is None
-    assert set(struck(result).values()) == {"pregnancy status unknown"}
-    assert not solve(["Hypertension"], {"age": 30, "sex": "male"})["refer"]
+@pytest.mark.parametrize("patient,possibly_pregnant", [
+    ({"age": 30, "sex": "female"}, True),
+    ({"age": 12, "sex": "female"}, True),
+    ({"age": 50, "sex": "female"}, True),
+    ({"age": 50.5, "sex": "female"}, True),
+    ({"sex": "female"}, True),
+    ({"age": 30}, True),
+    ({}, True),
+    ({"age": 11, "sex": "female"}, False),
+    ({"age": 51, "sex": "female"}, False),
+    ({"age": 70}, False),
+    ({"age": 30, "sex": "male"}, False),
+    ({"sex": "male"}, False),
+    ({"sex": "female", "pregnant": False}, False),
+])
+def test_unknown_pregnancy_status_counts_only_where_pregnancy_is_possible(patient, possibly_pregnant):
+    result = solve(["Hypertension"], patient)
+    assert result["refer"] is possibly_pregnant
+    assert set(struck(result).values()) == ({"pregnancy status unknown"} if possibly_pregnant else set())
+
+
+@pytest.mark.parametrize("patient,flagged", [
+    ({"sex": "male"}, ["Pneumonia: antibiotic"]),
+    ({"sex": "male", "age": 40}, []),
+])
+def test_unknown_age_keeps_the_option_and_asks_to_confirm(patient, flagged):
+    result = solve(["Pneumonia"], {**patient, "allergies": ["penicillin"]})
+    assert result["plan"] == {"Pneumonia: antibiotic": "Doxycycline"}
+    assert result["confirm"] == dict.fromkeys(flagged, "confirm age/weight before use")
+
+
+@pytest.mark.parametrize("weight,kept,flagged", [(None, True, True), (5, True, False), (4.9, False, False)])
+def test_weight_limit(weight, kept, flagged):
+    result = solve(["Malaria"], {**ADULT, "weight": weight})
+    antimalarial = "Malaria: antimalarial (confirm species by test)"
+    assert result["plan"][antimalarial].startswith("Artemether" if kept else "Chloroquine")
+    assert (antimalarial in result["confirm"]) is flagged
 
 
 def test_allergy_disease_age_and_current_medicine_constraints():

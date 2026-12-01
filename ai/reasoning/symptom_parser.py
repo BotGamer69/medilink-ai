@@ -1,4 +1,7 @@
-"""Map English or Roman Urdu text to present (+1) and said-no (-1) symptom ids, with negation and fever handling."""
+"""Map English or Roman Urdu text to present (+1) and said-no (-1) symptom ids, with negation and fever handling.
+
+"present" and "absent" are model inputs. "triage_present" and "triage_absent" are red flag symptoms for the
+triage rules only and must not be put into the model vector."""
 import json
 import re
 
@@ -10,7 +13,8 @@ FEVER, NEG = VOCAB["fever"], VOCAB["negation"]
 PLAUSIBLE = {"c": (34.0, 43.0), "f": (93.0, 110.0)}  # body temperatures; other numbers (days, pulse, BP) are ignored
 PUNCT = ",.;!?"
 
-TERMS = {t.lower(): [v["id"]] for v in VOCAB["symptoms"] for t in (v["display"], *v["en"], *v["ur"])}
+TRIAGE_ONLY = {v["id"] for v in VOCAB["triage_only"]}
+TERMS = {t.lower(): [v["id"]] for v in VOCAB["symptoms"] + VOCAB["triage_only"] for t in (v["display"], *v["en"], *v["ur"])}
 TERMS |= {t: m["ids"] for m in VOCAB["multi"] for t in m["terms"]}
 TERMS |= {t: [FEVER["id"]] for t in FEVER["terms"]}
 KIND = {t: kind for kind in ("before", "after", "conjunctions", "boundaries") for t in NEG[kind]} | dict.fromkeys(TERMS, "sym")
@@ -67,7 +71,7 @@ def _states(text: str) -> dict[str, int]:
 
 
 def parse(text: str, temperature: float | None = None) -> dict:
-    """Return present and said-no symptom ids and, for a plain fever with no temperature, the question to ask."""
+    """Return present and said-no symptom ids (model and triage-only apart) and, for a plain fever with no temperature, the question to ask."""
     state = _states(text)
     fever, high, mild = state.pop(FEVER["id"], None), FEVER["high"], FEVER["mild"]
     ambiguous = None
@@ -82,6 +86,7 @@ def parse(text: str, temperature: float | None = None) -> dict:
             state[high if any(readings) else mild] = 1
         else:
             ambiguous = {"options": [high, mild], "question": FEVER["question"]}
-    return {"present": sorted(k for k, v in state.items() if v == 1),
-            "absent": sorted(k for k, v in state.items() if v == -1),
+    ids = {(name, only): sorted(k for k, v in state.items() if v == sign and (k in TRIAGE_ONLY) == only)
+           for name, sign in (("present", 1), ("absent", -1)) for only in (False, True)}
+    return {**{f"triage_{name}" if only else name: found for (name, only), found in ids.items()},
             "ambiguous": ambiguous}

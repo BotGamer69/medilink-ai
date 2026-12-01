@@ -1,4 +1,8 @@
 {
+ "pregnancy_ages": [
+  12,
+  50
+ ],
  "diseases": {
   "Dengue": [
    {
@@ -40,6 +44,7 @@
        "artemether",
        "lumefantrine"
       ],
+      "min_weight_kg": 5,
       "source": "https://api.fda.gov/drug/label.json?search=set_id:%227866ec19-dfac-47d4-a53f-511a12643cbf%22"
      },
      {

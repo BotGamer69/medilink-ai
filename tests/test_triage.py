@@ -1,14 +1,29 @@
 import pytest
 
 from ai.reasoning.info_gain import SYMPTOMS
+from ai.reasoning.symptom_parser import VOCAB, parse
 from ai.reasoning.triage import RULES, triage
 
 
-def test_twenty_rules_each_with_a_source_and_reachable_facts():
-    assert len(RULES) == 20 and len({r["id"] for r in RULES}) == 20
+FACTS = {f for r in RULES for f in r.get("all", []) + r.get("any", [])}
+
+
+def test_rules_have_unique_ids_sources_and_reachable_facts():
+    assert len({r["id"] for r in RULES}) == len(RULES) == 21
     assert all(r["source"].startswith("https://") for r in RULES)
-    known = {*SYMPTOMS, "diabetes", "news2_high", "news2_medium", "news2_red_score"} | {r["then"] for r in RULES}
-    assert {f for r in RULES for f in r.get("all", []) + r.get("any", [])} <= known
+    known = {*SYMPTOMS, "diabetes", "news2_high", "news2_medium", "news2_red_score", "news2_not_valid"} | {r["then"] for r in RULES}
+    assert FACTS <= known
+
+
+@pytest.mark.parametrize("symptom", sorted(FACTS & set(SYMPTOMS)))
+def test_every_red_flag_symptom_is_parseable(symptom):
+    if symptom in (VOCAB["fever"]["high"], VOCAB["fever"]["mild"]):
+        entry = {"en": ["high temperature"], "ur": ["tez bukhar"]}
+    else:
+        entry = next(v for v in VOCAB["symptoms"] + VOCAB["triage_only"] if v["id"] == symptom)
+    for term in entry["en"] + entry["ur"]:
+        found = parse(term)
+        assert symptom in found["present"] + found["triage_present"], term
 
 
 def test_forward_chaining_proof():

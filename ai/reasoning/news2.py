@@ -16,10 +16,14 @@ def _band(parameter: str, value: float) -> int:
     return next(score for upper, score in spec["bands"] if upper is None or value <= upper)
 
 
-def news2(vitals: dict, scale2: bool = False) -> dict:
+def news2(vitals: dict, scale2: bool = False, age: float | None = None, pregnant: bool | None = None) -> dict:
     """Score `respiration_rate, spo2, on_oxygen, systolic_bp, pulse, consciousness, temperature`.
     scale2 is for patients with a prescribed 88-92% target. Missing readings are listed, never assumed
-    normal, so an incomplete total is a lower bound."""
+    normal, so an incomplete total is a lower bound. Under 16 or pregnant: risk "not_valid" and no total."""
+    if pregnant or (age is not None and age < NEWS2["min_age"]):
+        invalid = NEWS2["not_valid"]
+        return {"total": None, "scores": {}, "missing": [], "complete": False, "risk": invalid["risk"],
+                "response": invalid["response"], "facts": [invalid["fact"]]}
     v = {k: x for k, x in vitals.items() if x is not None}
     scores = {k: _band(k, v[k]) for k in ("respiration_rate", "systolic_bp", "pulse", "temperature") if k in v}
     if "spo2" in v and (not scale2 or "on_oxygen" in v):

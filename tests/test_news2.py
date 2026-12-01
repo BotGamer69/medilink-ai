@@ -1,6 +1,7 @@
 import pytest
 
 from ai.reasoning.news2 import news2
+from ai.reasoning.triage import triage
 
 NORMAL = {"respiration_rate": 16, "spo2": 98, "on_oxygen": False, "systolic_bp": 120, "pulse": 70,
           "consciousness": "A", "temperature": 37.0}
@@ -59,3 +60,15 @@ def test_missing_readings_are_reported_not_assumed_normal():
 def test_readings_are_rounded_to_chart_precision():
     assert news2({**NORMAL, "temperature": 38.05})["scores"]["temperature"] == 1
     assert news2({**NORMAL, "respiration_rate": 20.5})["scores"]["respiration_rate"] == 2
+
+
+@pytest.mark.parametrize("patient,valid", [
+    ({"age": 15}, False), ({"age": 15.9}, False), ({"age": 16}, True), ({"age": 30, "pregnant": True}, False),
+    ({"age": 30, "pregnant": False}, True), ({}, True),
+])
+def test_not_valid_for_children_or_pregnancy_and_never_low(patient, valid):
+    r = news2(NORMAL, **patient)
+    assert r["risk"] == ("low" if valid else "not_valid")
+    assert (r["total"], r["facts"]) == ((0, []) if valid else (None, ["news2_not_valid"]))
+    warnings = triage(r["facts"])["warnings"]
+    assert warnings == [] if valid else "not a low risk result" in warnings[0]

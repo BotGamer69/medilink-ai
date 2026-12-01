@@ -1,6 +1,7 @@
 {
  "version": "1.0.0",
  "alpha": 0.1,
+ "min_present": 3,
  "alphas": [
   0.05,
   0.1,

@@ -7,19 +7,22 @@ from ai.data_prep import build_matrix
 VOCAB = json.loads((ROOT / CFG["paths"]["vocab"]).read_text(encoding="utf-8"))
 SYMPTOMS = set(build_matrix(ROOT / CFG["paths"]["raw"]).columns[1:])
 IDS = [v["id"] for v in VOCAB["symptoms"]]
+ENTRIES = VOCAB["symptoms"] + VOCAB["triage_only"]
 
 
 def test_forty_entries_with_valid_ids():
     assert len(IDS) == len(set(IDS)) == 40
     assert set(IDS) <= SYMPTOMS
+    only = [v["id"] for v in VOCAB["triage_only"]]
+    assert len(only) == len(set(only)) and set(only) <= SYMPTOMS - set(IDS)
 
 
 def test_every_entry_has_both_languages():
-    assert all(v["display"] and v["en"] and v["ur"] for v in VOCAB["symptoms"])
+    assert all(v["display"] and v["en"] and v["ur"] for v in ENTRIES)
 
 
 def test_only_the_multi_list_maps_a_term_to_several_ids():
-    per_entry = [{s.lower() for s in (v["display"], *v["en"], *v["ur"])} for v in VOCAB["symptoms"]]
+    per_entry = [{s.lower() for s in (v["display"], *v["en"], *v["ur"])} for v in ENTRIES]
     per_entry += [set(m["terms"]) for m in VOCAB["multi"]] + [set(VOCAB["fever"]["terms"])]
     per_entry += [set(words) for words in VOCAB["negation"].values()]
     counts = Counter(t for terms in per_entry for t in terms)

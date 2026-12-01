@@ -2,7 +2,10 @@
 sources:
   scoring: https://www.rcp.ac.uk/media/alxev00t/news2-chart-1_the-news-scoring-system_0_0.pdf
   thresholds: https://www.rcp.ac.uk/media/2acdezkd/news2-chart-2_news-thresholds-and-triggers_0.pdf
-not_for: adults only; not validated for children under 16 or in pregnancy
+# adults only; not validated for children under min_age or in pregnancy: no score is given, never "low"
+min_age: 16
+not_valid: {risk: not_valid, response: "NEWS2 is not valid for this patient: assess vital signs clinically",
+            fact: news2_not_valid}
 
 # bands: [upper limit (inclusive), score], in order; null means no upper limit.
 # Readings are rounded to `decimals` places before they are banded.

@@ -40,7 +40,8 @@ def export(out=ART, source=ART / "tristate.pt"):
     seed, version = CFG["split"]["seed"], meta["version"]
     parts = load_splits(seed)[0]
     conf = calibrate_split(lambda X: predict_proba(model, X), *parts["calib"])
-    write_json(out / "conformal.json", {"version": version, "alpha": CFG["conformal"]["alpha"], **conf}, indent=1)
+    write_json(out / "conformal.json", {"version": version, "alpha": CFG["conformal"]["alpha"],
+                                         "min_present": CFG["conformal"]["min_present"], **conf}, indent=1)
     vocab = json.loads((ROOT / CFG["paths"]["vocab"]).read_text(encoding="utf-8"))
     write_json(out / "vocab.json", {"version": version, **vocab}, indent=1)
     lik = likelihoods(*parts["train"], len(meta["classes"]))

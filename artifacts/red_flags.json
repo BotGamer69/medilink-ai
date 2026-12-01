@@ -202,6 +202,15 @@
    "source": "https://www.rcp.ac.uk/media/2acdezkd/news2-chart-2_news-thresholds-and-triggers_0.pdf"
   },
   {
+   "id": "news2_not_valid",
+   "all": [
+    "news2_not_valid"
+   ],
+   "then": "vital_signs_not_assessed",
+   "warning": "Vital signs were not scored (NEWS2 is not valid under 16 or in pregnancy). This is not a low risk result: assess them clinically.",
+   "source": "https://www.rcp.ac.uk/media/alxev00t/news2-chart-1_the-news-scoring-system_0_0.pdf"
+  },
+  {
    "id": "diabetic_ketoacidosis",
    "all": [
     "diabetes",

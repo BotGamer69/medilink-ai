@@ -23,6 +23,7 @@ conformal:                          # calibration and coverage masks only; other
   calib_seed: 23                    # seed of the calibration masks
   group_edges: [1, 3, 5]            # lower edges of known-symptom groups: 1-2, 3-4, 5+ (0 known means refer)
   min_group_patients: 20            # fewer distinct calibration patients than this: use the pooled threshold
+  min_present: 3                    # fewer present symptoms than this: show a low-evidence warning
 
 explain:
   tree_depth: 3
