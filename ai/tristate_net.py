@@ -44,20 +44,25 @@ def es_val(X, y, keep_no=True, seed=N["es_seed"]):
     return as_input(Xm, keep_no), np.tile(np.repeat(y, M["eval_copies"]), len(M["eval_levels"]))
 
 
-def train_net(X, y, Xv, yv, seed, keep_no=True, epochs=N["max_epochs"], patience=N["patience"]):
+def run_epoch(net, opt, X, y, rng, gen, keep_no=True):
+    """One pass over X with a fresh mask, shuffled mini-batches of cross entropy."""
+    Xm, yt = torch.as_tensor(as_input(train_mask(X, rng), keep_no)), torch.tensor(y)
+    net.train()
+    for idx in torch.randperm(len(X), generator=gen).split(N["batch_size"]):
+        opt.zero_grad()
+        nn.functional.cross_entropy(net(Xm[idx]), yt[idx]).backward()
+        opt.step()
+
+
+def train_net(X, y, Xv, yv, seed, keep_no=True, epochs=N["max_epochs"], patience=N["patience"], n_out=41):
     """Adam on cross entropy, a fresh mask every epoch; stop after `patience` epochs without a lower
     val loss and restore the best weights. Returns the net and the val loss per epoch."""
-    net, rng = make_net(seed, X.shape[1], int(y.max()) + 1), np.random.default_rng(seed)
-    gen, yt = torch.Generator().manual_seed(seed), torch.tensor(y)
+    net, rng = make_net(seed, X.shape[1], n_out), np.random.default_rng(seed)
+    gen = torch.Generator().manual_seed(seed)
     opt = torch.optim.Adam(net.parameters(), lr=N["lr"])
     hist = []
     for _ in range(epochs):
-        Xm = torch.as_tensor(as_input(train_mask(X, rng), keep_no))
-        net.train()
-        for idx in torch.randperm(len(X), generator=gen).split(N["batch_size"]):
-            opt.zero_grad()
-            nn.functional.cross_entropy(net(Xm[idx]), yt[idx]).backward()
-            opt.step()
+        run_epoch(net, opt, X, y, rng, gen, keep_no)
         hist.append(nll(predict_logits(net, Xv), yv))
         if np.argmin(hist) == len(hist) - 1:
             best = copy.deepcopy(net.state_dict())

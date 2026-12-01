@@ -3,8 +3,15 @@
  "models": [
   {
    "version": "1.0.0",
+   "parent": null,
+   "status": "approved",
    "type": "three-state MLP, temperature scaled",
    "split_seed": 42,
+   "data_hash": "464e090dedb8edc2",
+   "val": {
+    "top3": 0.9508,
+    "coverage": 0.9015
+   },
    "temperature": 0.814606485494606,
    "symptoms": 131,
    "classes": 41,
@@ -15,6 +22,23 @@
     "vocab.json"
    ],
    "alternative": "naive_bayes.npz"
+  },
+  {
+   "version": "1.1.0-fed",
+   "parent": "1.0.0",
+   "type": "three-state MLP, federated averaging over 8 simulated clinics (alpha 0.5), temperature scaled",
+   "split_seed": 42,
+   "data_hash": "464e090dedb8edc2",
+   "val": {
+    "top3": 0.3273,
+    "coverage": 0.9788
+   },
+   "temperature": 0.09970259547914355,
+   "files": [
+    "candidates/1.1.0-fed/model.json",
+    "candidates/1.1.0-fed/conformal.json"
+   ],
+   "status": "candidate"
   }
  ]
 }

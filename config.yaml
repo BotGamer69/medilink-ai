@@ -97,3 +97,29 @@ ears:
 priors:
   alert_factor: 2          # an alert multiplies that disease's prior
   alert_days: 14           # then expires
+
+federated:                 # simulated clinics; only weight updates leave a clinic
+  clinics: 8
+  alpha: 0.5               # Dirichlet concentration of each disease over clinics (small = very uneven)
+  alphas: [0.5, 5.0]       # compared
+  min_patients: 5          # the whole split is re-drawn until every clinic has this many patients
+  rounds: 30
+  local_epochs: 2
+  clip: 0.2                # optional run: L2 bound on each clinic's update (unclipped updates are about 0.21-0.23)
+  noise: 0.005             # then Gaussian noise of std noise x clip per weight (no formal privacy claim)
+  candidate: "1.1.0-fed"   # registry version of the federated model (seed 42, alpha 0.5)
+
+drift:                     # SIMULATED case streams; doctor feedback is simulated as the true disease
+  cases: 1200
+  reference: 200           # the first cases after deployment fix the reference values
+  window: 100              # rolling window compared with the reference
+  change: 600              # shifted streams change from this case on
+  mix_symptoms: 5          # changed symptom mix: this many random symptoms ...
+  mix_rate: 0.5            # ... each reported present by this share of later cases
+  new_disease: Dengue      # left out of a separate model trained for this experiment only
+  new_share: 0.3           # share of later cases that have it
+  label_noise: 0.1         # extra run with this share of wrong doctor labels
+  margin: 1.2              # threshold = margin x the largest value on the stable tuning streams
+  tune_seeds: [1, 2, 3, 4, 5]
+  test_seeds: [6, 7, 8, 9, 10]
+  thresholds: {agreement: 0.043, set_size: 0.138, refer: 0.024, symptoms: 0.327}   # tuned on tune_seeds (live model, clean labels)

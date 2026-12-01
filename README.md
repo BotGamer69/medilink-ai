@@ -61,4 +61,10 @@ The splits in `data\processed\` are generated files and are not in git. Rebuild 
 .venv\Scripts\python -m ai.coverage        # conformal coverage and set size (eval\conformal.csv)
 .venv\Scripts\python -m ai.chronic_risk    # diabetes or prediabetes risk (screening only) (eval\diabetes_risk.csv)
 .venv\Scripts\python -m ai.population.evaluate   # outbreak detection on simulated data (eval\ears.csv)
+.venv\Scripts\python -m ai.federated       # central vs federated vs local only (eval\federated.csv, eval\federated_rounds.csv)
+.venv\Scripts\python -m ai.drift           # drift monitor on simulated case streams (eval\drift.csv)
 ```
+
+The federated model is recorded in `artifacts\registry.json` as a candidate only. Promotion
+(`ai.registry.promote`) needs a named human approver and refuses a candidate that is worse than the live
+model on val top-3 accuracy or conformal coverage.

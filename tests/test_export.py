@@ -57,9 +57,17 @@ def test_likelihoods_use_training_patients_only(out):
     np.testing.assert_allclose(np.array(exported["p"])[:, 0], (X[y == 0].sum(axis=0) + a) / ((y == 0).sum() + 2 * a))
 
 
-@pytest.mark.parametrize("name", FILES + EXTRA)
+@pytest.mark.parametrize("name", [f for f in FILES + EXTRA if f != "registry.json"])
 def test_committed_artifacts_are_current(out, name):
     assert read(ART, name) == read(out, name)
+
+
+def test_committed_registry_live_entry_is_current(out):
+    """The committed registry may also hold candidates; its live entry must equal a fresh export."""
+    committed, fresh = read(ART, "registry.json"), read(out, "registry.json")
+    assert committed["current"] == fresh["current"]
+    assert [m for m in committed["models"] if m["version"] == committed["current"]] == fresh["models"]
+    assert fresh["models"][0]["status"] == "approved" and set(fresh["models"][0]["val"]) == {"top3", "coverage"}
 
 
 def test_news2_triage_and_csp_work_together():

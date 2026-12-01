@@ -10,6 +10,7 @@ from ai.config import CFG, ROOT
 from ai.coverage import calibrate_split
 from ai.data_prep import load_splits
 from ai.infer_numpy import load_model, predict_proba
+from ai.registry import data_hash, val_metrics
 from ai.tristate_net import load_net
 
 ART = ROOT / "artifacts"
@@ -52,7 +53,9 @@ def export(out=ART, source=ART / "tristate.pt"):
         write_json(out / Path(name).with_suffix(".json").name, table, indent=1)
     registry = out / "registry.json"
     old = json.loads(registry.read_text(encoding="utf-8"))["models"] if registry.exists() else []
-    entry = {"version": version, "type": "three-state MLP, temperature scaled", "split_seed": seed,
+    entry = {"version": version, "parent": None, "status": "approved", "type": "three-state MLP, temperature scaled",
+             "split_seed": seed, "data_hash": data_hash(*parts["train"]),
+             "val": val_metrics(lambda X: predict_proba(model, X), conf, *parts["val"]),
              "temperature": meta["temperature"], "symptoms": len(meta["symptoms"]), "classes": len(meta["classes"]),
              "files": ["model.json", "conformal.json", "likelihoods.json", "vocab.json"], "alternative": "naive_bayes.npz"}
     write_json(registry, {"current": version, "models": [m for m in old if m["version"] != version] + [entry]},
