@@ -1,0 +1,13 @@
+seeds,method,setting,threshold,sensitivity,detected,false_per_100,days_to_detection
+1-5 (tuning),C1,default,3.0,0.892,66/74,2.127,1.485
+1-5 (tuning),C2,default,3.0,0.959,71/74,2.062,1.197
+1-5 (tuning),C3,default,2.0,0.986,73/74,7.673,1.0
+1-5 (tuning),C1,tuned,3.8,0.649,48/74,0.966,1.5
+1-5 (tuning),C2,tuned,3.9,0.838,62/74,0.893,1.613
+1-5 (tuning),C3,tuned,5.0,0.905,67/74,0.989,1.881
+6-10 (test),C1,default,3.0,0.886,70/79,2.267,1.629
+6-10 (test),C2,default,3.0,0.937,74/79,2.332,1.5
+6-10 (test),C3,default,2.0,1.0,79/79,8.342,1.19
+6-10 (test),C1,tuned,3.8,0.671,53/79,1.047,1.396
+6-10 (test),C2,tuned,3.9,0.848,67/79,0.936,1.612
+6-10 (test),C3,tuned,5.0,0.911,72/79,0.978,1.944

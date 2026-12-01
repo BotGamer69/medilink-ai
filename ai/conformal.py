@@ -35,14 +35,19 @@ def predict_sets(p, known, conf: dict, alpha: float, mondrian: bool = True) -> n
     return (1 - p <= q[:, None]) & (g >= 0)[:, None]
 
 
-def case_result(p, x, conf: dict, alpha: float) -> dict:
+def case_result(p, x, conf: dict, alpha: float, factors=None) -> dict:
     """Decision for one case: "need_main_complaint" when no symptom is present (only "no" answers or nothing),
     "refer" when the set is empty, else "set" with class indices, most probable first. "low_evidence" warns
-    that too few symptoms are present to trust the coverage."""
+    that too few symptoms are present to trust the coverage. With prior shift factors (one per class) the set is
+    the union of the shifted and unshifted sets, so a shift never drops a disease, and is ordered by shifted p."""
     present = int((x == 1).sum())
     if not present:
         return {"status": "need_main_complaint", "prompt": NEED_PROMPT, "diseases": []}
-    keep = predict_sets(p[None], np.array([np.count_nonzero(x)]), conf, alpha)[0]
+    known = np.array([np.count_nonzero(x)])
+    keep = predict_sets(p[None], known, conf, alpha)[0]
+    if factors is not None:
+        p = p * factors / (p * factors).sum()
+        keep |= predict_sets(p[None], known, conf, alpha)[0]
     diseases = [int(i) for i in np.argsort(-p, kind="stable") if keep[i]]
     return {"status": "set" if diseases else "refer", "diseases": diseases,
             "low_evidence": present < conf["min_present"]}

@@ -65,3 +65,35 @@ infogain:
   max_questions: 8
   min_gain_bits: 0.05      # stop when no question gains more than this
   smoothing: 0.1           # Laplace count for P(symptom | disease), about 4 training patients per disease
+
+simulator:                 # simulated surveillance data only, never real counts
+  districts: 8
+  days: 180                # day 0 is 1 July: monsoon first, dengue rises after it
+  diseases: [Dengue, Malaria, Typhoid, Gastroenteritis]   # tracked; names as in the model's classes
+  base_rate: {Dengue: [3, 8], Malaria: [3, 8], Typhoid: [2, 6], Gastroenteritis: [8, 20]}   # mean cases per district-day, drawn per district
+  week: [1.1, 1.1, 1.05, 1.0, 1.0, 0.85, 0.7]   # reporting pattern by weekday
+  dengue_season: {centre: 130, width: 15, amplitude: 2.0}   # normal post-monsoon rise: rate x (1 + amplitude at the peak)
+  outbreaks: [10, 20]      # injected per run (the only true events)
+  duration: [7, 14]        # days
+  magnitude: [1.0, 3.0]    # extra rate as a multiple of the usual rate at full size
+  ramp_days: 3             # days to reach full size
+  min_start: 14
+
+ears:
+  window: 7                # baseline days
+  lag: 2                   # C2 and C3: baseline ends this many days before the day tested
+  c3_days: 3
+  c3_excess: 1.0           # C3 sums max(0, C2 - c3_excess)
+  sd_floor: 1.0            # cases; stops a flat baseline from giving huge scores
+  default: {C1: 3.0, C2: 3.0, C3: 2.0}   # CDC default thresholds
+  tuned: {C1: 3.8, C2: 3.9, C3: 5.0}         # lowest threshold on tune_seeds with false alarms within the target
+  grid: [0.5, 10.0, 0.1]
+  target_false_alarms: 1.0 # per 100 district-disease days
+  tune_seeds: [1, 2, 3, 4, 5]
+  test_seeds: [6, 7, 8, 9, 10]
+  tolerance: 2             # days after an outbreak ends that still count as inside it
+  warmup: 11               # days without a score for every method (C3 needs 11); excluded for all
+
+priors:
+  alert_factor: 2          # an alert multiplies that disease's prior
+  alert_days: 14           # then expires

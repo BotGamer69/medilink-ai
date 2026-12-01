@@ -27,7 +27,7 @@ The raw files are not in this repository. Download them and place these four fil
 
 The diabetes or prediabetes risk screen uses the cleaned CDC Diabetes Health Indicators survey (BRFSS 2015, US data,
 same source as UCI id 891): https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset
-Place `diabetes_binary_health_indicators_BRFSS2015.csv` in `dataaw\`.
+Place `diabetes_binary_health_indicators_BRFSS2015.csv` in `data\raw\`.
 
 ## Installation (Windows, Python 3.12)
 
@@ -60,4 +60,5 @@ The splits in `data\processed\` are generated files and are not in git. Rebuild 
 .venv\Scripts\python -m ai.export          # runtime artifacts (artifacts\)
 .venv\Scripts\python -m ai.coverage        # conformal coverage and set size (eval\conformal.csv)
 .venv\Scripts\python -m ai.chronic_risk    # diabetes or prediabetes risk (screening only) (eval\diabetes_risk.csv)
+.venv\Scripts\python -m ai.population.evaluate   # outbreak detection on simulated data (eval\ears.csv)
 ```
