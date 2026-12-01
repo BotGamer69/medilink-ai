@@ -15,7 +15,7 @@ from ai.reasoning.triage import triage
 from ai.tristate_net import load_net, predict_logits
 
 FILES = ("model.json", "conformal.json", "vocab.json", "registry.json")
-EXTRA = ("likelihoods.json", "news2.json", "red_flags.json", "treatments.json", "medications.json")
+EXTRA = ("likelihoods.json", "news2.json", "red_flags.json", "chronic.json", "treatments.json", "medications.json")
 
 
 def read(folder, name):

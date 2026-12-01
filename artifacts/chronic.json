@@ -1,0 +1,166 @@
+{
+ "adult_age": 18,
+ "messages": {
+  "positive": "screen positive, confirm with a test",
+  "negative": "screen negative",
+  "outside": "These thresholds are for non-pregnant adults: do not rely on the category, assess this patient clinically."
+ },
+ "blood_pressure": {
+  "crisis": {
+   "systolic": 181,
+   "diastolic": 121,
+   "category": "hypertensive crisis",
+   "positive": true,
+   "fact": "bp_crisis",
+   "source": "https://www.cdc.gov/high-blood-pressure/about/index.html"
+  },
+  "schemes": {
+   "ish_who": {
+    "sources": [
+     "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8933011/"
+    ],
+    "categories": [
+     {
+      "systolic": 160,
+      "diastolic": 100,
+      "category": "grade 2 hypertension",
+      "positive": true
+     },
+     {
+      "systolic": 140,
+      "diastolic": 90,
+      "category": "grade 1 hypertension",
+      "positive": true
+     },
+     {
+      "systolic": 130,
+      "diastolic": 85,
+      "category": "high-normal",
+      "positive": false
+     },
+     {
+      "systolic": 0,
+      "diastolic": null,
+      "category": "normal",
+      "positive": false
+     }
+    ]
+   },
+   "acc_aha": {
+    "sources": [
+     "https://www.cdc.gov/high-blood-pressure/about/index.html"
+    ],
+    "categories": [
+     {
+      "systolic": 140,
+      "diastolic": 90,
+      "category": "stage 2 hypertension",
+      "positive": true
+     },
+     {
+      "systolic": 130,
+      "diastolic": 80,
+      "category": "stage 1 hypertension",
+      "positive": true
+     },
+     {
+      "systolic": 120,
+      "diastolic": null,
+      "category": "elevated",
+      "positive": false
+     },
+     {
+      "systolic": 0,
+      "diastolic": null,
+      "category": "normal",
+      "positive": false
+     }
+    ]
+   }
+  }
+ },
+ "glucose": {
+  "low": {
+   "source": "https://www.cdc.gov/diabetes/about/low-blood-sugar-hypoglycemia.html",
+   "rows": [
+    {
+     "below": 54,
+     "category": "severe low blood sugar",
+     "fact": "glucose_very_low"
+    },
+    {
+     "below": 70,
+     "category": "low blood sugar",
+     "fact": "glucose_low"
+    }
+   ]
+  },
+  "sources": [
+   "https://diabetes.org/about-diabetes/diagnosis",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183/"
+  ],
+  "tests": {
+   "fasting_glucose": [
+    {
+     "min": 126,
+     "category": "diabetes range",
+     "positive": true
+    },
+    {
+     "min": 110,
+     "category": "prediabetes",
+     "positive": true
+    },
+    {
+     "min": 100,
+     "category": "prediabetes",
+     "positive": true,
+     "note": "ADA range. WHO starts impaired fasting glucose at 110 mg/dL, so WHO would call this normal."
+    },
+    {
+     "min": 0,
+     "category": "normal",
+     "positive": false
+    }
+   ],
+   "random_glucose": [
+    {
+     "min": 200,
+     "category": "diabetes range",
+     "positive": true
+    },
+    {
+     "min": 0,
+     "category": "below diabetes range",
+     "positive": false,
+     "note": "A random reading below 200 mg/dL does not rule out diabetes or prediabetes."
+    }
+   ],
+   "hba1c": [
+    {
+     "min": 6.5,
+     "category": "diabetes range",
+     "positive": true
+    },
+    {
+     "min": 5.7,
+     "category": "prediabetes",
+     "positive": true
+    },
+    {
+     "min": 0,
+     "category": "normal",
+     "positive": false
+    }
+   ]
+  }
+ },
+ "trend_measures": [
+  "systolic_bp",
+  "diastolic_bp",
+  "fasting_glucose",
+  "random_glucose",
+  "hba1c"
+ ]
+}

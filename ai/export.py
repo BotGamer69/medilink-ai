@@ -13,7 +13,7 @@ from ai.infer_numpy import load_model, predict_proba
 from ai.tristate_net import load_net
 
 ART = ROOT / "artifacts"
-TABLES = ("news2.yaml", "red_flags.yaml", "treatments.yaml", "medications.json")
+TABLES = ("news2.yaml", "red_flags.yaml", "chronic.yaml", "treatments.yaml", "medications.json")
 
 
 def write_json(path, data, indent=None):

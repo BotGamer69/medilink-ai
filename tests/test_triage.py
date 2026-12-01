@@ -9,9 +9,10 @@ FACTS = {f for r in RULES for f in r.get("all", []) + r.get("any", [])}
 
 
 def test_rules_have_unique_ids_sources_and_reachable_facts():
-    assert len({r["id"] for r in RULES}) == len(RULES) == 21
+    assert len({r["id"] for r in RULES}) == len(RULES) == 25
     assert all(r["source"].startswith("https://") for r in RULES)
-    known = {*SYMPTOMS, "diabetes", "news2_high", "news2_medium", "news2_red_score", "news2_not_valid"} | {r["then"] for r in RULES}
+    known = {*SYMPTOMS, "diabetes", "news2_high", "news2_medium", "news2_red_score", "news2_not_valid",
+             "bp_crisis", "glucose_low", "glucose_very_low"} | {r["then"] for r in RULES}
     assert FACTS <= known
 
 

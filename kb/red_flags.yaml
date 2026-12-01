@@ -1,6 +1,6 @@
 # Forward chaining rules. A rule fires when every fact in `all` holds and, if `any` is given, at least one of
 # those holds too; it then adds `then` to the facts. Facts are present symptom ids, NEWS2 facts, patient
-# conditions ("diabetes") and conclusions of earlier rules. Rules with a level are red flags; a `warning` is
+# conditions ("diabetes"), screening facts (chronic.yaml) and conclusions of earlier rules. Rules with a level are red flags; a `warning` is
 # always shown with the result.
 # Sources are the pages the signs were taken from; the way signs are combined into rules is ours.
 rules:
@@ -45,5 +45,15 @@ rules:
   - {id: news2_not_valid, all: [news2_not_valid], then: vital_signs_not_assessed,
      warning: "Vital signs were not scored (NEWS2 is not valid under 16 or in pregnancy). This is not a low risk result: assess them clinically.",
      source: "https://www.rcp.ac.uk/media/alxev00t/news2-chart-1_the-news-scoring-system_0_0.pdf"}
+  - {id: hypertensive_crisis_with_warning_signs, all: [bp_crisis],
+     any: [chest_pain, breathlessness, back_pain, weakness_of_one_body_side, weakness_in_limbs, blurred_and_distorted_vision,
+           visual_disturbances, slurred_speech],
+     then: hypertensive_emergency, level: EMERGENCY, source: "https://www.cdc.gov/high-blood-pressure/about/index.html"}
+  - {id: hypertensive_crisis, all: [bp_crisis], then: severe_hypertension, level: URGENT,
+     source: "https://www.cdc.gov/high-blood-pressure/about/index.html"}
+  - {id: severe_low_sugar, all: [glucose_very_low], then: severe_hypoglycaemia, level: EMERGENCY,
+     source: "https://www.cdc.gov/diabetes/about/low-blood-sugar-hypoglycemia.html"}
+  - {id: low_sugar, all: [glucose_low], then: hypoglycaemia, level: URGENT,
+     source: "https://www.cdc.gov/diabetes/about/low-blood-sugar-hypoglycemia.html"}
   - {id: diabetic_ketoacidosis, all: [diabetes, polyuria], any: [vomiting, abdominal_pain, altered_sensorium],
      then: possible_ketoacidosis, level: EMERGENCY, source: "https://www.nhs.uk/conditions/diabetic-ketoacidosis/"}

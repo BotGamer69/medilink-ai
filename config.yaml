@@ -48,6 +48,17 @@ parser:
   fever_high_f: 101.0               # plain "bukhar" with a temperature at or above this is high_fever
   fever_high_c: 38.3
 
+chronic:
+  bp_scheme: ish_who       # ish_who (hypertension at 140/90) or acc_aha (at 130/80)
+  trend_visits: 3          # a measure that rose at each of its last readings
+
+diabetes_risk:             # "diabetes or prediabetes risk (screening only)"
+  raw: data/raw/diabetes_binary_health_indicators_BRFSS2015.csv
+  fracs: [0.6, 0.2, 0.2]   # train, validation (calibration and threshold), held out
+  target_sensitivity: 0.8
+  features: [HighBP, HighChol, BMI, Smoker, Stroke, HeartDiseaseorAttack, PhysActivity, Fruits, Veggies,
+             HvyAlcoholConsump, GenHlth, DiffWalk, Sex, Age]   # only what a patient can answer
+
 infogain:
   top_k: 6                 # candidate diseases: the conformal set plus this many most probable
   min_questions: 3         # a one-disease set stops the questions only after this many

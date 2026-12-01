@@ -1,0 +1,38 @@
+{
+ "name": "diabetes or prediabetes risk (screening only)",
+ "version": "1.0.0",
+ "features": [
+  "HighBP",
+  "HighChol",
+  "BMI",
+  "Smoker",
+  "Stroke",
+  "HeartDiseaseorAttack",
+  "PhysActivity",
+  "Fruits",
+  "Veggies",
+  "HvyAlcoholConsump",
+  "GenHlth",
+  "DiffWalk",
+  "Sex",
+  "Age"
+ ],
+ "weights": [
+  0.6969412379180042,
+  0.543761958180288,
+  0.06788417275498243,
+  0.021671936482731025,
+  0.15895252863932116,
+  0.2617868469469646,
+  -0.051772410589639745,
+  -0.044816211003356234,
+  -0.045746095116080104,
+  -0.6879476211898597,
+  0.5214560523877395,
+  0.10034822433640098,
+  0.206872894395559,
+  0.14370406669747948
+ ],
+ "intercept": -7.305359012188944,
+ "threshold": 0.12451403578416585
+}

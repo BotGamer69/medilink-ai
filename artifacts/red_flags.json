@@ -211,6 +211,52 @@
    "source": "https://www.rcp.ac.uk/media/alxev00t/news2-chart-1_the-news-scoring-system_0_0.pdf"
   },
   {
+   "id": "hypertensive_crisis_with_warning_signs",
+   "all": [
+    "bp_crisis"
+   ],
+   "any": [
+    "chest_pain",
+    "breathlessness",
+    "back_pain",
+    "weakness_of_one_body_side",
+    "weakness_in_limbs",
+    "blurred_and_distorted_vision",
+    "visual_disturbances",
+    "slurred_speech"
+   ],
+   "then": "hypertensive_emergency",
+   "level": "EMERGENCY",
+   "source": "https://www.cdc.gov/high-blood-pressure/about/index.html"
+  },
+  {
+   "id": "hypertensive_crisis",
+   "all": [
+    "bp_crisis"
+   ],
+   "then": "severe_hypertension",
+   "level": "URGENT",
+   "source": "https://www.cdc.gov/high-blood-pressure/about/index.html"
+  },
+  {
+   "id": "severe_low_sugar",
+   "all": [
+    "glucose_very_low"
+   ],
+   "then": "severe_hypoglycaemia",
+   "level": "EMERGENCY",
+   "source": "https://www.cdc.gov/diabetes/about/low-blood-sugar-hypoglycemia.html"
+  },
+  {
+   "id": "low_sugar",
+   "all": [
+    "glucose_low"
+   ],
+   "then": "hypoglycaemia",
+   "level": "URGENT",
+   "source": "https://www.cdc.gov/diabetes/about/low-blood-sugar-hypoglycemia.html"
+  },
+  {
    "id": "diabetic_ketoacidosis",
    "all": [
     "diabetes",
