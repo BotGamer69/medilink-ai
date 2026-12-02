@@ -70,3 +70,12 @@ The splits in `data\processed\` are generated files and are not in git. Rebuild 
 The federated model is recorded in `artifacts\registry.json` as a candidate only. Promotion
 (`ai.registry.promote`) needs a named human approver and refuses a candidate that is worse than the live
 model on val top-3 accuracy or conformal coverage.
+
+## Demo app
+
+```
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\streamlit run app.py
+```
+
+The app runs the exported model and the reasoning modules directly (no PyTorch needed) on synthetic and simulated data.
