@@ -26,6 +26,16 @@ def information_gain(prior: np.ndarray, lik: np.ndarray) -> np.ndarray:
     return _entropy(prior) - (_entropy(yes) + _entropy(no) - _entropy(answer))
 
 
+def best_question(p, diseases, x, lik: np.ndarray = LIKELIHOODS):
+    """Unanswered symptom with the largest expected gain among the candidate diseases (the conformal set plus the
+    most probable ones); returns (symptom index, gain in bits)."""
+    candidates = np.union1d(diseases, np.argsort(-p, kind="stable")[:IG["top_k"]]).astype(int)
+    gain = information_gain(p[candidates] / p[candidates].sum(), lik[:, candidates])
+    gain[x != 0] = -1  # already answered
+    best = int(gain.argmax())
+    return best, float(gain[best])
+
+
 def next_step(p, x, conf: dict, asked: int, level: str, alpha: float = CFG["conformal"]["alpha"],
               lik: np.ndarray = LIKELIHOODS) -> dict:
     """After `asked` follow-up questions: status "ask" (symptom index and gain), "stop" (reason) or
@@ -39,10 +49,7 @@ def next_step(p, x, conf: dict, asked: int, level: str, alpha: float = CFG["conf
         return {"status": "stop", "reason": "single_disease"}
     if asked >= IG["max_questions"]:
         return {"status": "stop", "reason": "max_questions"}
-    candidates = np.union1d(case["diseases"], np.argsort(-p, kind="stable")[:IG["top_k"]]).astype(int)
-    gain = information_gain(p[candidates] / p[candidates].sum(), lik[:, candidates])
-    gain[x != 0] = -1  # already answered
-    best = int(gain.argmax())
-    if gain[best] <= IG["min_gain_bits"]:
+    best, gain = best_question(p, case["diseases"], x, lik)
+    if gain <= IG["min_gain_bits"]:
         return {"status": "stop", "reason": "no_informative_question"}
-    return {"status": "ask", "symptom": best, "gain": float(gain[best])}
+    return {"status": "ask", "symptom": best, "gain": gain}

@@ -63,10 +63,11 @@ def test_committed_artifacts_are_current(out, name):
 
 
 def test_committed_registry_live_entry_is_current(out):
-    """The committed registry may also hold candidates; its live entry must equal a fresh export."""
+    """The committed registry may also hold candidates and test metrics; its live entry must otherwise equal a fresh export."""
     committed, fresh = read(ART, "registry.json"), read(out, "registry.json")
     assert committed["current"] == fresh["current"]
-    assert [m for m in committed["models"] if m["version"] == committed["current"]] == fresh["models"]
+    live = [{k: v for k, v in m.items() if k != "test"} for m in committed["models"] if m["version"] == committed["current"]]
+    assert live == fresh["models"]  # the final test metrics are added to the live entry after export
     assert fresh["models"][0]["status"] == "approved" and set(fresh["models"][0]["val"]) == {"top3", "coverage"}
 
 

@@ -16,6 +16,14 @@ def ece(proba: np.ndarray, y: np.ndarray, bins: int = 15) -> float:
     return float(gap.sum() / len(y))
 
 
+def reliability(proba: np.ndarray, y: np.ndarray, bins: int = 10):
+    """Points of a reliability diagram: per equal-width confidence bin, mean confidence, accuracy and row count."""
+    conf, hit = proba.max(axis=1), proba.argmax(axis=1) == y
+    b = np.minimum((conf * bins).astype(int), bins - 1)
+    n = np.bincount(b, minlength=bins)
+    return np.bincount(b, conf, bins) / np.maximum(n, 1), np.bincount(b, hit, bins) / np.maximum(n, 1), n
+
+
 def evaluate(proba: np.ndarray, y: np.ndarray) -> dict:
     """top1, top3, macro F1 (over classes present in y) and ECE."""
     pred = proba.argmax(axis=1)

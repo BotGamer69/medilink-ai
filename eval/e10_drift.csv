@@ -1,0 +1,17 @@
+data,seeds,scenario,label_noise,persistence,streams,detected,false_alerts,cases_to_alert_mean,cases_to_alert_std,signals
+simulated,test,stable (live model),0.0,1,5,0,0,,,
+simulated,test,stable (live model),0.0,100,5,0,0,,,
+simulated,test,symptom mix (live model),0.0,1,5,5,0,84.8,35.99583309217888,symptoms
+simulated,test,symptom mix (live model),0.0,100,5,4,0,169.0,16.350331291240963,symptoms
+simulated,test,stable (model without new disease),0.0,1,5,0,0,,,
+simulated,test,stable (model without new disease),0.0,100,5,0,0,,,
+simulated,test,new disease Dengue (model without it),0.0,1,5,4,1,14.0,5.944184833375669,agreement set_size
+simulated,test,new disease Dengue (model without it),0.0,100,5,5,0,116.0,8.455767262643882,agreement
+simulated,test,stable (live model),0.1,1,5,0,3,,,agreement
+simulated,test,stable (live model),0.1,100,5,0,2,,,agreement
+simulated,test,symptom mix (live model),0.1,1,5,2,3,104.5,55.86143571373726,agreement symptoms
+simulated,test,symptom mix (live model),0.1,100,5,4,0,169.0,16.350331291240963,symptoms
+simulated,test,stable (model without new disease),0.1,1,5,0,3,,,agreement
+simulated,test,stable (model without new disease),0.1,100,5,0,0,,,
+simulated,test,new disease Dengue (model without it),0.1,1,5,1,4,23.0,,agreement set_size
+simulated,test,new disease Dengue (model without it),0.1,100,5,4,1,116.0,31.496031496047245,agreement

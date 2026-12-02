@@ -63,6 +63,8 @@ The splits in `data\processed\` are generated files and are not in git. Rebuild 
 .venv\Scripts\python -m ai.population.evaluate   # outbreak detection on simulated data (eval\ears.csv)
 .venv\Scripts\python -m ai.federated       # recipe search, then central vs federated vs local only (eval\federated*.csv), about 2 h on 2 CPU workers
 .venv\Scripts\python -m ai.drift           # drift monitor on simulated case streams (eval\drift.csv)
+.venv\Scripts\python -m ai.evaluate smoke # quick bug check on val (2 epochs, 50 patients, writes only to logs\)
+.venv\Scripts\python -m ai.evaluate       # final evaluation on the test split (split seed 42); writes eval	est_used.json and refuses to run twice
 ```
 
 The federated model is recorded in `artifacts\registry.json` as a candidate only. Promotion

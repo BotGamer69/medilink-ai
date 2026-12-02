@@ -132,3 +132,15 @@ drift:                     # SIMULATED case streams; doctor feedback is simulate
   thresholds: {agreement: 0.043, set_size: 0.138, refer: 0.024, symptoms: 0.327}   # tuned on tune_seeds (live model, clean labels)
   persist_options: [1, 10, 25, 50, 100]   # consecutive windows a signal must stay past its threshold
   persist: 100             # tuned on tune_seeds: live model, stable and symptom mix streams, clean and noisy labels
+
+evaluation:                # final evaluation; the test split is read once (see ai/evaluate.py)
+  marker: eval/test_used.json
+  cache: logs/eval_cache   # trained models, reused because training never sees the evaluated split
+  wrong_symptoms: [1, 2]   # absent symptoms wrongly reported present
+  wrong_level: 0.5
+  wrong_seed: 31
+  unseen: {count: 5, seed: 2025}   # diseases left out of training, drawn by this seed before any result was seen
+  large_set: 3             # a conformal set this big counts as flagged, like refer
+  questions: {starts: 10, seed: 17, checkpoints: [2, 4, 6]}   # simulated consultations per patient start from 1 true symptom
+  outbreak: {method: C3, patients_per_day: 2, level: 0.5, seed: 19}   # method: best sensitivity at the target false alarm rate on the tuning seeds
+  speed_cases: 1000

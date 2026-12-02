@@ -103,10 +103,11 @@ def federate(clinics, seed, recipe, rounds=F["rounds"], clipped=False, track=lam
 
 
 @lru_cache
-def data(split_seed):
-    """Train and val of one split seed, the early stopping copies and the pooled comparison copies."""
+def data(split_seed, part="val"):
+    """Train and the evaluated split (val, or test in the final evaluation) of one split seed, the early stopping
+    copies (always val) and the pooled comparison copies of the evaluated split."""
     parts, _ = load_splits(split_seed)
-    return parts["train"], parts["val"], es_val(*parts["val"]), es_val(*parts["val"], seed=M["eval_seed"])
+    return parts["train"], parts[part], es_val(*parts["val"]), es_val(*parts[part], seed=M["eval_seed"])
 
 
 def scores(net, d, **tags):
@@ -119,22 +120,22 @@ def scores(net, d, **tags):
             for level in M["eval_levels"]]
 
 
-def task(split_seed, partition, alpha, method, recipe):
+def task(split_seed, partition, alpha, method, recipe, part="val", rounds=F["rounds"]):
     """Val rows of one method for one split seed and one PARTITION seed (the Dirichlet draw); federated methods also
     return top-1 and top-3 per round. Local only gives the mean and the worst clinic on the FULL val set (worst = the
     lowest top-1, top-3 and macro F1 and the highest ECE any clinic reached, per hidden level)."""
-    d = data(split_seed)
+    d = data(split_seed, part)
     (X, y), _, es, (Xa, ya) = d
     tags = {"method": method, "split_seed": split_seed, "partition": partition, "alpha": alpha, **recipe}
     seed = split_seed * 100 + partition
     if method == "central, early stopping":
         return scores(train_net(X, y, *es, split_seed)[0], d, model=method, **tags), []
     if method == "central, same recipe":
-        return scores(federate([(X, y)], seed, recipe)[0], d, model=method, **tags), []
+        return scores(federate([(X, y)], seed, recipe, rounds)[0], d, model=method, **tags), []
     clinic = dirichlet_split(y, [split_seed, partition], alpha)
     clinics = [(X[clinic == k], y[clinic == k]) for k in range(F["clinics"])]
     if method == "local only":
-        rows = pd.DataFrame([r for c in clinics for r in scores(federate([c], seed, recipe)[0], d)])
+        rows = pd.DataFrame([r for c in clinics for r in scores(federate([c], seed, recipe, rounds)[0], d)])
         g = rows.groupby("hidden")
         worst = g[list(METRICS)].min().assign(ece=g["ece"].max())
         return [{**tags, "model": f"local only, {name} (alpha {alpha})", "hidden": h, **r}
@@ -146,7 +147,7 @@ def task(split_seed, partition, alpha, method, recipe):
         return {"top1": top_k(z, ya, 1), "top3": top_k(z, ya, 3)}
 
     name = f"{method} (alpha {alpha})"
-    net, hist = federate(clinics, seed, recipe, clipped="clipped" in method, track=acc)
+    net, hist = federate(clinics, seed, recipe, rounds, clipped="clipped" in method, track=acc)
     return scores(net, d, model=name, **tags), [{**tags, "model": name, "round": r + 1, **h}
                                                           for r, h in enumerate(hist)]
 
@@ -176,6 +177,14 @@ def summary(rows, by=("model", "hidden")):
     return out.reset_index()
 
 
+def choose(table):
+    """Per method and alpha, the recipe with the best mean top-3 at 50% hidden in a tuning table."""
+    at50 = table[table.hidden == 0.5]
+    best = at50.loc[at50.groupby(["method", "alpha"]).top3_mean.idxmax()]
+    return {(m, a): {"lr": float(lr), "epochs": int(e), "copies": F["copies"], "batch": F["batch"]}
+            for m, a, lr, e in zip(best.method, best.alpha, best.lr, best.epochs)}
+
+
 def tune():
     """Per method and alpha, the recipe with the best mean val top-3 at 50% hidden on the tuning partition seeds."""
     tasks = [(s, p, a, m, r) for s in CFG["split"]["seeds"] for p in F["partition_tune"] for a in F["alphas"]
@@ -183,11 +192,9 @@ def tune():
     rows, _ = run(tasks)
     table = summary(rows[~rows.model.str.contains("worst")], ("method", "alpha", "lr", "epochs", "hidden"))
     table.to_csv(ROOT / "eval" / "federated_tuning.csv", index=False)
-    at50 = table[table.hidden == 0.5]
-    print(at50.pivot_table(index=["lr", "epochs"], columns=["method", "alpha"], values="top3_mean").round(3).to_string())
-    best = at50.loc[at50.groupby(["method", "alpha"]).top3_mean.idxmax()]
-    return {(m, a): {"lr": lr, "epochs": int(e), "copies": F["copies"], "batch": F["batch"]}
-            for m, a, lr, e in zip(best.method, best.alpha, best.lr, best.epochs)}
+    print(table[table.hidden == 0.5].pivot_table(index=["lr", "epochs"], columns=["method", "alpha"],
+                                                  values="top3_mean").round(3).to_string())
+    return choose(table)
 
 
 def register_candidate(recipe, split_seed=CFG["split"]["seed"], partition=F["partition_test"][0]):

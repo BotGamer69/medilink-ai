@@ -135,32 +135,47 @@ def judge(sig, change, persist, thresholds=D["thresholds"]) -> dict:
             "cases_to_alert": t - change + 1 if t is not None and not false else np.nan}
 
 
-def main():
-    _, classes = load_splits(CFG["split"]["seed"])
-    new = classes.index(D["new_disease"])
-    live, held = live_setup(), held_out_setup(new)
-    tuned = tune([stream_signals(live, s, "stable") for s in D["tune_seeds"]])
-    scenarios = {"stable (live model)": (live, "stable", -1), "symptom mix (live model)": (live, "mix", -1),
-                 "stable (model without new disease)": (held, "stable", new),
-                 f"new disease {D['new_disease']} (model without it)": (held, "new", new)}
-    streams = {(part, noise, name, s): (stream_signals(setup, s, kind, new_, noise),
-                                        None if kind == "stable" else D["change"])
-               for part in ("tune", "test") for noise in (0.0, D["label_noise"])
-               for name, (setup, kind, new_) in scenarios.items() for s in D[f"{part}_seeds"]}
-    # persistence: live model streams of the tuning seeds, clean and noisy labels, stable and changed symptom mix
-    persist = tune_persist([v for (part, _, name, _), v in streams.items() if part == "tune" and "live" in name], tuned)
-    print(f"{LABEL}\ntuned on seeds {D['tune_seeds']}: thresholds {tuned}, persistence {persist} windows "
-          f"(config: {D['thresholds']}, {D['persist']})")
+def scenarios(live, held, new) -> dict:
+    """name: (setup, kind, held out disease) of every monitored stream type."""
+    return {"stable (live model)": (live, "stable", -1), "symptom mix (live model)": (live, "mix", -1),
+            "stable (model without new disease)": (held, "stable", new),
+            f"new disease {D['new_disease']} (model without it)": (held, "new", new)}
+
+
+def make_streams(live, held, new, parts=("tune", "test")) -> dict:
+    """(part, label noise, scenario, seed): (signals, change case) for every stream."""
+    return {(part, noise, name, s): (stream_signals(setup, s, kind, new_, noise),
+                                     None if kind == "stable" else D["change"])
+            for part in parts for noise in (0.0, D["label_noise"])
+            for name, (setup, kind, new_) in scenarios(live, held, new).items() for s in D[f"{part}_seeds"]}
+
+
+def stream_table(streams, thresholds, persist):
+    """Per stream and persistence (1 and `persist`) the alert outcome, and the table over seeds per scenario."""
     runs = pd.DataFrame([{"seeds": part, "scenario": name, "label_noise": noise, "persistence": n, "seed": s,
-                          **judge(sig, change, n, tuned)}
+                          **judge(sig, change, n, thresholds)}
                          for (part, noise, name, s), (sig, change) in streams.items() for n in (1, persist)])
-    (ROOT / "logs").mkdir(exist_ok=True)
-    runs.to_csv(ROOT / "logs" / "drift_streams.csv", index=False)
     table = runs.groupby(["seeds", "scenario", "label_noise", "persistence"], sort=False).agg(
         streams=("seed", "size"), detected=("detected", "sum"), false_alerts=("false_alert", "sum"),
         cases_to_alert_mean=("cases_to_alert", "mean"), cases_to_alert_std=("cases_to_alert", "std"),
         signals=("signal", lambda s: " ".join(sorted(s.dropna().unique())))).reset_index()
     table.insert(0, "data", "simulated")
+    return runs, table
+
+
+def main():
+    _, classes = load_splits(CFG["split"]["seed"])
+    new = classes.index(D["new_disease"])
+    live, held = live_setup(), held_out_setup(new)
+    tuned = tune([stream_signals(live, s, "stable") for s in D["tune_seeds"]])
+    streams = make_streams(live, held, new)
+    # persistence: live model streams of the tuning seeds, clean and noisy labels, stable and changed symptom mix
+    persist = tune_persist([v for (part, _, name, _), v in streams.items() if part == "tune" and "live" in name], tuned)
+    print(f"{LABEL}\ntuned on seeds {D['tune_seeds']}: thresholds {tuned}, persistence {persist} windows "
+          f"(config: {D['thresholds']}, {D['persist']})")
+    runs, table = stream_table(streams, tuned, persist)
+    (ROOT / "logs").mkdir(exist_ok=True)
+    runs.to_csv(ROOT / "logs" / "drift_streams.csv", index=False)
     table.to_csv(ROOT / "eval" / "drift.csv", index=False)
     print(table.drop(columns="data").round(1).to_string(index=False))
 

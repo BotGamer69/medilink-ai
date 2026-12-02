@@ -21,7 +21,13 @@
     "likelihoods.json",
     "vocab.json"
    ],
-   "alternative": "naive_bayes.npz"
+   "alternative": "naive_bayes.npz",
+   "test": {
+    "top3": 0.9533,
+    "coverage": 0.902,
+    "split_seed": 42,
+    "note": "final test, one split seed, run once"
+   }
   },
   {
    "version": "1.1.0-fed",

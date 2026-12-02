@@ -1,0 +1,2 @@
+news2_tests,cases,median_ms,p95_ms,where
+80 passed in 0.43s,1000,0.0398000000814136,0.04390500002955377,"this laptop, numpy, one case per call"
