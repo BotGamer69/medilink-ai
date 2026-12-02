@@ -2,3 +2,7 @@ streamlit>=1.35
 numpy
 pandas
 pyyaml
+sqlalchemy
+psycopg2-binary
+bcrypt
+cryptography

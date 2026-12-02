@@ -20,10 +20,10 @@ from ai.reasoning.news2 import news2
 from ai.reasoning.records import summarise
 from ai.reasoning.symptom_parser import parse
 from ai.reasoning.triage import triage
+from clinic import YES_NO, admin_page, login_screen, logout, patients_page, require_patient, save_visit, store
 
-BANNER = "Decision support for clinicians, not a diagnosis. Demonstration with synthetic data."
+BANNER = "Decision support for clinicians, not a diagnosis. Demo deployment: do not enter real patient data."
 ALPHA, E = CFG["conformal"]["alpha"], CFG["ears"]
-YES_NO = {"unknown": None, "no": False, "yes": True}
 VITALS = ("respiration_rate", "spo2", "systolic_bp", "diastolic_bp", "pulse", "temperature", "glucose")
 START_DAY = date(2026, 1, 1)  # simulated day 0
 
@@ -161,6 +161,10 @@ def medication_check(allergies: list):
 
 def records():
     st.header("Patient records")
+    patient = require_patient()
+    if patient is None:
+        return
+    st.caption(f"Patient: {patient['name']}")
     text = st.text_area("Paste the patient record", height=220, placeholder="45 year old male. BP 150/95, pulse 88 ...")
     if not text.strip():
         return
@@ -168,23 +172,55 @@ def records():
     st.subheader("Key facts")
     st.table(pd.DataFrame({"item": list(out["facts"]), "value": list(out["facts"].values())}))
     sym = out["symptoms"]
-    st.write("Present: " + (", ".join(s.replace("_", " ") for s in sym["present"] + sym["triage_present"]) or "none"))
-    st.write("Said no: " + (", ".join(s.replace("_", " ") for s in sym["absent"] + sym["triage_absent"]) or "none"))
+    present, absent = sym["present"] + sym["triage_present"], sym["absent"] + sym["triage_absent"]
+    st.write("Present: " + (", ".join(s.replace("_", " ") for s in present) or "none"))
+    st.write("Said no: " + (", ".join(s.replace("_", " ") for s in absent) or "none"))
     for item in out["missing"]:
         st.warning(f"Not in the record: {item}")
     if out["medicines"]:
         st.subheader("Medication check")
         show_medication(out["medicines"])
+    if st.button("Save to patient record"):
+        save_visit("record", {"facts": out["facts"], "missing": out["missing"], "present": present, "absent": absent},
+                   resources()[0]["version"], notes=text)
+
+
+def decision_block(r: dict, case: dict, present: list, absent: list):
+    classes = resources()[0]["classes"]
+    top = np.argsort(-r["p"])[:3]
+    names = [classes[i] for i in top]
+    st.subheader("Doctor's final decision")
+    choice = st.radio("Decision", [*(f"Agree: {n}" for n in names), "Other diagnosis"])
+    other = st.text_input("Other diagnosis") if choice == "Other diagnosis" else ""
+    diagnosis = other.strip() if choice == "Other diagnosis" else choice.removeprefix("Agree: ")
+    notes = st.text_area("Notes (stored encrypted)")
+    if case.get("saved"):
+        st.success("Visit saved.")
+    elif st.button("Save visit", disabled=not diagnosis):
+        news = case["news"]
+        data = {"present": present, "absent": absent, "triage": r["triage"]["level"], "vitals": case["vitals"],
+                "top3": [{"disease": classes[i], "p": round(float(r["p"][i]), 4)} for i in top],
+                "set": [classes[i] for i in r["case"]["diseases"]], "status": r["case"]["status"],
+                "low_evidence": r["case"].get("low_evidence", False), "questions": case["asked"],
+                "news2_total": news["total"] if news else None, "news2_risk": news["risk"] if news else None}
+        save_visit("consult", data, resources()[0]["version"], notes, diagnosis, diagnosis in names)
+        case["saved"] = True
 
 
 def consult():
     st.header("Consult")
+    patient = require_patient()
+    if patient is None:
+        return
+    st.caption(f"Patient: {patient['name']}")
+    sexes, pid = ["unknown", "female", "male"], patient["id"]
     with st.form("intake"):
         text = st.text_area("Symptoms (English or Roman Urdu)", placeholder="bukhar aur sir dard hai, khansi nahi")
         a, b, c = st.columns(3)
-        age = a.number_input("Age", 0, 120, value=None)
-        sex = b.selectbox("Sex", ["unknown", "female", "male"])
-        pregnant = c.selectbox("Pregnant", list(YES_NO))
+        age = a.number_input("Age", 0, 120, value=patient["age"], key=f"age{pid}")
+        sex = b.selectbox("Sex", sexes, index=sexes.index(patient["sex"] or "unknown"), key=f"sex{pid}")
+        pregnant = c.selectbox("Pregnant", list(YES_NO), index=list(YES_NO.values()).index(patient["pregnant"]),
+                               key=f"pregnant{pid}")
         with st.expander("Optional vitals"):
             cols = st.columns(4)
             v = {k: cols[i % 4].number_input(k.replace("_", " "), value=None) for i, k in enumerate(VITALS)}
@@ -196,8 +232,8 @@ def consult():
             news, _, facts = vitals_assessment(v, age, preg)
             x, extra, parsed = start_case(text, v["temperature"])
             st.session_state.case = {"x": x, "facts": extra | facts, "asked": 0, "skipped": [], "news": news,
-                                     "ambiguous": parsed["ambiguous"], "patient": {
-                                         "age": age, "sex": None if sex == "unknown" else sex, "pregnant": preg}}
+                                     "vitals": {k: val for k, val in v.items() if val}, "ambiguous": parsed["ambiguous"],
+                                     "patient": {"age": age, "sex": None if sex == "unknown" else sex, "pregnant": preg}}
     case = st.session_state.get("case")
     if case is None:
         return
@@ -205,8 +241,9 @@ def consult():
     show_triage(r["triage"])
     step = r["step"]
     present = [SYMPTOMS[i] for i in np.flatnonzero(case["x"] == 1)]
-    said_no = [SYMPTOMS[i].replace("_", " ") for i in np.flatnonzero(case["x"] == -1)]
-    st.caption(f"Present: {', '.join(s.replace('_', ' ') for s in present) or 'none'}. Said no: {', '.join(said_no) or 'none'}.")
+    absent = [SYMPTOMS[i] for i in np.flatnonzero(case["x"] == -1)]
+    st.caption(f"Present: {', '.join(s.replace('_', ' ') for s in present) or 'none'}. "
+               f"Said no: {', '.join(s.replace('_', ' ') for s in absent) or 'none'}.")
     if case["ambiguous"]:
         st.info(case["ambiguous"]["question"])
     if step["status"] == "need_main_complaint":
@@ -221,6 +258,7 @@ def consult():
         st.info(f"Questions finished: {step['reason'].replace('_', ' ')}.")
     show_diseases(r)
     show_news(case["news"])
+    decision_block(r, case, present, absent)
     st.subheader("Treatment options")
     d = st.columns(3)
     allergies = [s for s in st.text_input("Allergies (comma separated)").split(",") if s.strip()]
@@ -234,15 +272,17 @@ def consult():
 
 def screening():
     st.header("Chronic screening")
-    a, b = st.columns(2)
-    age = a.number_input("Age", 0, 120, value=None, key="s_age")
-    pregnant = YES_NO[b.selectbox("Pregnant", list(YES_NO), key="s_preg")]
+    patient = require_patient()
+    if patient is None:
+        return
+    st.caption(f"Patient: {patient['name']}")
+    age, pregnant, pid = patient["age"], patient["pregnant"], patient["id"]
     cols = st.columns(5)
-    visit = {k: cols[i].number_input(label, value=None) for i, (k, label) in enumerate((
+    visit = {k: cols[i].number_input(label, value=None, key=f"{k}{pid}") for i, (k, label) in enumerate((
         ("systolic_bp", "Systolic BP"), ("diastolic_bp", "Diastolic BP"), ("fasting_glucose", "Fasting glucose mg/dL"),
         ("random_glucose", "Random glucose mg/dL"), ("hba1c", "HbA1c %")))}
-    if any(x is not None for x in visit.values()):
-        out = chronic.screen([visit], age, pregnant)
+    out = chronic.screen([visit], age, pregnant) if any(x is not None for x in visit.values()) else None
+    if out:
         st.table(pd.DataFrame([{"test": k, "category": r["category"], "screen": r["screen"], "note": r["note"]}
                                for k, r in out["results"].items()]))
         for w in out["warnings"]:
@@ -255,14 +295,22 @@ def screening():
         answers = {f: int(cols[i % 5].checkbox(f)) for i, f in enumerate(flags)}
         answers["BMI"] = st.number_input("BMI", 10.0, 70.0, value=None)
         answers["GenHlth"] = st.slider("General health (1 excellent, 5 poor)", 1, 5, 3)
-        answers["Sex"] = int(st.selectbox("Sex", ["female", "male"]) == "male")
+        answers["Sex"] = int(patient["sex"] == "male")
         if st.form_submit_button("Screen"):
-            out = chronic.diabetes_risk(answers, age, pregnant)
-            st.write(f"**{out['screen']}**" + (f" (estimated risk {out['risk']:.0%})" if out["risk"] is not None else ""))
-            if out["missing"]:
-                st.caption("Missing: " + ", ".join(out["missing"]))
-            st.caption("Trained on US survey data (BRFSS 2015); the label is self-reported diabetes or prediabetes. "
-                       "A positive screen means confirm with a test, not a diagnosis.")
+            st.session_state[f"risk{pid}"] = chronic.diabetes_risk(answers, age, pregnant)
+    risk = st.session_state.get(f"risk{pid}")
+    if risk:
+        st.write(f"**{risk['screen']}**" + (f" (estimated risk {risk['risk']:.0%})" if risk["risk"] is not None else ""))
+        if risk["missing"]:
+            st.caption("Missing: " + ", ".join(risk["missing"]))
+        st.caption("Trained on US survey data (BRFSS 2015); the label is self-reported diabetes or prediabetes. "
+                   "A positive screen means confirm with a test, not a diagnosis.")
+    if (out or risk) and st.button("Save to patient record"):
+        data = {"values": {k: x for k, x in visit.items() if x is not None},
+                "categories": {k: r["category"] for k, r in out["results"].items()} if out else {},
+                "triage": triage(set(out["facts"]))["level"] if out else "ROUTINE",
+                "risk": {k: risk[k] for k in ("name", "version", "risk", "screen")} if risk else None}
+        save_visit("screening", data, resources()[0]["version"])
 
 
 def hub():
@@ -309,14 +357,31 @@ def evaluation():
         st.image(str(path), caption=path.stem)
 
 
-PAGES = {"Consult": consult, "Patient records": records, "Chronic screening": screening, "Outbreak hub": hub, "Model and evaluation": evaluation}
+DOCTOR_PAGES = {"Patients": patients_page, "Consult": consult, "Chronic screening": screening,
+                "Patient records": records, "Outbreak hub": hub}
+ADMIN_PAGES = {"About the AI": evaluation, "Admin": admin_page}
+PAGES = DOCTOR_PAGES | ADMIN_PAGES
 
 
 def main():
     st.set_page_config(page_title="MediLink AI", layout="centered")
-    page = st.sidebar.radio("Page", list(PAGES))
     st.warning(BANNER)
-    PAGES[page]()
+    try:
+        store()
+    except RuntimeError as error:
+        st.error(str(error))
+        return
+    user = st.session_state.get("user")
+    if user is None:
+        login_screen()
+        return
+    pages = DOCTOR_PAGES | (ADMIN_PAGES if user["role"] == "admin" else {})
+    if st.session_state.get("page") not in pages:
+        st.session_state.page = "Patients"
+    st.sidebar.write(f"Signed in as {user['username']} ({user['role']})")
+    st.sidebar.button("Log out", on_click=logout)
+    st.sidebar.radio("Page", list(pages), key="page")
+    pages[st.session_state.page]()
 
 
 if __name__ == "__main__":

@@ -18,3 +18,5 @@ data/raw/
 data/processed/*.csv
 data/processed/*.npz
 data/processed/*.pt
+*.db
+.streamlit/secrets.toml

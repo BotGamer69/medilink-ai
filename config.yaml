@@ -145,3 +145,7 @@ evaluation:                # final evaluation; the test split is read once (see 
   questions: {starts: 10, seed: 17, checkpoints: [2, 4, 6]}   # simulated consultations per patient start from 1 true symptom
   outbreak: {method: C3, patients_per_day: 2, level: 0.5, seed: 19}   # method: best sensitivity at the target false alarm rate on the tuning seeds
   speed_cases: 1000
+
+login:
+  max_failed: 5           # wrong passwords before the account is locked
+  lock_minutes: 5

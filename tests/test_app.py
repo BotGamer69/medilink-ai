@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-pytest.importorskip("streamlit")
+for module in ("streamlit", "sqlalchemy", "bcrypt", "cryptography"):
+    pytest.importorskip(module)
 import app  # noqa: E402
 from ai.population.simulator import simulate  # noqa: E402
 
@@ -89,3 +90,56 @@ def test_pages_include_patient_records_and_it_summarises_a_note():
     assert "Patient records" in app.PAGES
     out = app.summarise("45 year old male. BP 150/95. Bukhar hai\nPanadol 500mg 1 tablet TDS")
     assert out["facts"]["blood pressure"] == "150/95" and out["medicines"]["daily"]
+
+
+@pytest.fixture
+def clinic(tmp_path, monkeypatch):
+    from cryptography.fernet import Fernet
+    from streamlit.testing.v1 import AppTest
+    from store import Store
+    url, key = f"sqlite:///{tmp_path / 'app.db'}", Fernet.generate_key().decode()
+    for name, value in (("DATABASE_URL", url), ("FERNET_KEY", key), ("ADMIN_USERNAME", "boss"),
+                        ("ADMIN_PASSWORD", "admin-pass-123")):
+        monkeypatch.setenv(name, value)
+    app.st.cache_resource.clear()
+    store = Store(url, key)
+    store.ensure_admin("boss", "admin-pass-123")
+    store.add_user("doc", "doctor-pass-123", "doctor")
+    return store, lambda: AppTest.from_file(str(app.ROOT / "app.py"), default_timeout=60).run()
+
+
+def sign_in(at, username, password):
+    at.text_input[0].set_value(username)
+    at.text_input[1].set_value(password)
+    return [b for b in at.button if b.label == "Log in"][0].click().run()
+
+
+def test_login_screen_refuses_wrong_password_and_shows_the_banner(clinic):
+    at = sign_in(clinic[1](), "doc", "wrong password")
+    assert at.error and not at.sidebar.radio
+    assert any("do not enter real patient data" in w.value for w in at.warning)
+
+
+@pytest.mark.parametrize("username,password,pages", [
+    ("doc", "doctor-pass-123", ["Patients", "Consult", "Chronic screening", "Patient records", "Outbreak hub"]),
+    ("boss", "admin-pass-123", ["Patients", "Consult", "Chronic screening", "Patient records", "Outbreak hub",
+                                "About the AI", "Admin"])])
+def test_each_role_sees_its_own_pages(clinic, username, password, pages):
+    at = sign_in(clinic[1](), username, password)
+    assert at.sidebar.radio[0].options == pages and not at.exception
+
+
+def test_a_consultation_is_saved_for_the_selected_patient_with_the_doctors_decision(clinic):
+    store, run = clinic
+    user, _ = store.login("doc", "doctor-pass-123")
+    pid = store.add_patient(user, "Ayesha Khan", "0300", 34, "female", False)
+    at = sign_in(run(), "doc", "doctor-pass-123")
+    at.session_state["patient_id"] = pid
+    at.sidebar.radio[0].set_value("Consult").run()
+    at.text_area[0].set_value("bukhar aur sar dard, khansi nahi")
+    [b for b in at.button if b.label == "Start consultation"][0].click().run()
+    [b for b in at.button if b.label == "Save visit"][0].click().run()
+    visit = store.visits(pid)[0]
+    assert not at.exception and visit["kind"] == "consult" and visit["in_top3"] and visit["model_version"]
+    assert visit["diagnosis"] == visit["data"]["top3"][0]["disease"]
+    assert {"login", "visit_save"} <= {r["action"] for r in store.audit_rows()}
