@@ -44,11 +44,12 @@ def es_val(X, y, keep_no=True, seed=N["es_seed"]):
     return as_input(Xm, keep_no), np.tile(np.repeat(y, M["eval_copies"]), len(M["eval_levels"]))
 
 
-def run_epoch(net, opt, X, y, rng, gen, keep_no=True):
-    """One pass over X with a fresh mask, shuffled mini-batches of cross entropy."""
-    Xm, yt = torch.as_tensor(as_input(train_mask(X, rng), keep_no)), torch.tensor(y)
+def run_epoch(net, opt, X, y, rng, gen, keep_no=True, copies=1, batch=N["batch_size"]):
+    """One pass over `copies` freshly masked copies of X (a mask drawn per copy), shuffled mini-batches of cross entropy."""
+    Xm = torch.as_tensor(as_input(train_mask(np.tile(X, (copies, 1)), rng), keep_no))
+    yt = torch.tensor(np.tile(y, copies))
     net.train()
-    for idx in torch.randperm(len(X), generator=gen).split(N["batch_size"]):
+    for idx in torch.randperm(len(Xm), generator=gen).split(batch):
         opt.zero_grad()
         nn.functional.cross_entropy(net(Xm[idx]), yt[idx]).backward()
         opt.step()

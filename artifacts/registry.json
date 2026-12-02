@@ -26,14 +26,20 @@
   {
    "version": "1.1.0-fed",
    "parent": "1.0.0",
-   "type": "three-state MLP, federated averaging over 8 simulated clinics (alpha 0.5), temperature scaled",
+   "type": "three-state MLP, federated averaging over 8 simulated clinics (alpha 0.5, partition seed 6), temperature scaled",
+   "recipe": {
+    "lr": 0.03,
+    "epochs": 2,
+    "copies": 20,
+    "batch": 64
+   },
    "split_seed": 42,
    "data_hash": "464e090dedb8edc2",
    "val": {
-    "top3": 0.3273,
-    "coverage": 0.9788
+    "top3": 0.9311,
+    "coverage": 0.9068
    },
-   "temperature": 0.09970259547914355,
+   "temperature": 1.9643571400641722,
    "files": [
     "candidates/1.1.0-fed/model.json",
     "candidates/1.1.0-fed/conformal.json"

@@ -2,17 +2,17 @@ import numpy as np
 import pytest
 
 from ai.data_prep import load_splits
-from ai.federated import clip, dirichlet_split, fedavg, federate, get_params, local_train, streams
+from ai.config import CFG
+from ai.federated import clip, dirichlet_split, fedavg, federate, get_params, local_train, norm, streams
 from ai.tristate_net import make_net
+
+
+RECIPE = {"lr": 0.003, "epochs": 2, "copies": 3, "batch": 32}
 
 
 @pytest.fixture(scope="module")
 def train():
     return load_splits(42)[0]["train"]
-
-
-def norm(update):
-    return np.sqrt(sum((u.astype(float) ** 2).sum() for u in update))
 
 
 def test_weighted_average_hand_worked():
@@ -24,18 +24,19 @@ def test_weighted_average_hand_worked():
 
 def test_one_clinic_round_equals_plain_local_training(train):
     X, y = train
-    fed, _ = federate([(X, y)], seed=42, rounds=1, epochs=2)
-    plain = local_train(make_net(42), X, y, 2, *streams(42, 0))
+    fed, _ = federate([(X, y)], 42, RECIPE, rounds=1)
+    plain = local_train(make_net(42), X, y, *streams(42, 0), **RECIPE)
     for a, b in zip(get_params(fed), get_params(plain)):
         np.testing.assert_allclose(a, b, atol=1e-6)
 
 
 @pytest.mark.parametrize("alpha", [0.1, 0.5, 5.0])
-def test_split_is_seeded_with_min_patients(train, alpha):
+@pytest.mark.parametrize("seed, other", [(42, 43), ([42, 1], [42, 2])])  # split seed, or split and partition seed
+def test_split_is_seeded_with_min_patients(train, alpha, seed, other):
     y = train[1]
-    clinic = dirichlet_split(y, 42, alpha)
-    np.testing.assert_array_equal(clinic, dirichlet_split(y, 42, alpha))
-    assert not np.array_equal(clinic, dirichlet_split(y, 43, alpha))
+    clinic = dirichlet_split(y, seed, alpha)
+    np.testing.assert_array_equal(clinic, dirichlet_split(y, seed, alpha))
+    assert not np.array_equal(clinic, dirichlet_split(y, other, alpha))
     assert clinic.shape == y.shape and np.bincount(clinic, minlength=8).min() >= 5
 
 
@@ -59,9 +60,11 @@ def test_clip_bounds_update_norm(scale, expected):
     assert norm(clipped) == pytest.approx(expected or norm(update))
 
 
-def test_clipped_noisy_updates_shrink_the_global_step(train):
+def test_clipped_run_adds_noise_scaled_to_the_update_bound(train):
     X, y = train
-    base, _ = federate([(X[:80], y[:80]), (X[80:], y[80:])], seed=42, rounds=1, epochs=1)
-    noisy, _ = federate([(X[:80], y[:80]), (X[80:], y[80:])], seed=42, rounds=1, epochs=1, max_norm=0.05, noise=0.01)
     start = get_params(make_net(42))
-    assert norm([a - b for a, b in zip(get_params(noisy), start)]) < norm([a - b for a, b in zip(get_params(base), start)])
+    plain = get_params(federate([(X, y)], 42, RECIPE, rounds=1)[0])
+    noisy = get_params(federate([(X, y)], 42, RECIPE, rounds=1, clipped=True)[0])
+    bound = CFG["federated"]["clip"] * norm([a - b for a, b in zip(plain, start)])  # one clinic: its norm is the median
+    diff = np.concatenate([(a - b).ravel() for a, b in zip(noisy, plain)])
+    assert np.std(diff) == pytest.approx(CFG["federated"]["noise"] * bound, rel=0.05)

@@ -41,13 +41,27 @@ def signals(agree, size, refer, present, ref=D["reference"]) -> dict:
             "symptoms": 0.5 * np.abs(mix(rolling(present[ref:])) - mix(present[:ref].mean(axis=0))).sum(axis=1)}
 
 
-def first_alert(sig: dict, thresholds=D["thresholds"]):
-    """Case index of the first window past any threshold and the signal that crossed, or (None, None)."""
+def first_alert(sig: dict, thresholds=D["thresholds"], persist=D["persist"]):
+    """Case index of the first window where a signal has been at or past its threshold for `persist` consecutive
+    windows, and that signal; (None, None) if never."""
     over = np.column_stack([sig[s] >= thresholds[s] for s in SIGNALS])
-    hits = np.flatnonzero(over.any(axis=1))
+    count = np.cumsum(over, axis=0)
+    run = count - np.maximum.accumulate(np.where(over, 0, count), axis=0)  # consecutive windows over, per signal
+    hits = np.flatnonzero((run >= persist).any(axis=1))
     if not len(hits):
         return None, None
-    return D["reference"] + D["window"] - 1 + int(hits[0]), SIGNALS[int(over[hits[0]].argmax())]
+    return D["reference"] + D["window"] - 1 + int(hits[0]), SIGNALS[int((run[hits[0]] >= persist).argmax())]
+
+
+def is_false(case, change) -> bool:
+    """An alert on a stable stream (change None) or before the change."""
+    return case is not None and (change is None or case < change)
+
+
+def tune_persist(streams: list, thresholds=D["thresholds"], options=D["persist_options"]) -> int:
+    """Smallest persistence with the fewest false alerts over (signals, change) tuning streams."""
+    false = [sum(is_false(first_alert(sig, thresholds, n)[0], change) for sig, change in streams) for n in options]
+    return options[int(np.argmin(false))]
 
 
 def simulate(X, y, seed, kind="stable", new=-1, noise=0.0, n=D["cases"], change=D["change"], n_classes=41):
@@ -107,12 +121,16 @@ def held_out_setup(new, seed=CFG["split"]["seed"]):
     return proba, calibrate_split(proba, *keep["calib"]), X, y
 
 
-def run_stream(setup, seed, kind, new=-1, noise=0.0, thresholds=D["thresholds"]) -> dict:
-    """One stream: when the alert fires, whether it is false (stable stream or before the change), cases until it."""
+def stream_signals(setup, seed, kind, new=-1, noise=0.0) -> dict:
+    """Signals of one simulated stream monitored with the setup's model."""
     proba, conf, X, y = setup
-    t, signal = first_alert(signals(*outcomes(proba, conf, *simulate(X, y, seed, kind, new, noise))), thresholds)
-    change = None if kind == "stable" else D["change"]
-    false = t is not None and (change is None or t < change)
+    return signals(*outcomes(proba, conf, *simulate(X, y, seed, kind, new, noise)))
+
+
+def judge(sig, change, persist, thresholds=D["thresholds"]) -> dict:
+    """When the alert fires, whether it is false, and cases from the change until it."""
+    t, signal = first_alert(sig, thresholds, persist)
+    false = is_false(t, change)
     return {"alert_case": t, "signal": signal, "false_alert": false, "detected": t is not None and not false,
             "cases_to_alert": t - change + 1 if t is not None and not false else np.nan}
 
@@ -121,20 +139,24 @@ def main():
     _, classes = load_splits(CFG["split"]["seed"])
     new = classes.index(D["new_disease"])
     live, held = live_setup(), held_out_setup(new)
-    stable = [signals(*outcomes(live[0], live[1], *simulate(*live[2:], s))) for s in D["tune_seeds"]]
-    tuned = tune(stable)
-    print(f"{LABEL}\ntuned on seeds {D['tune_seeds']}: {tuned}  (config: {D['thresholds']})")
+    tuned = tune([stream_signals(live, s, "stable") for s in D["tune_seeds"]])
     scenarios = {"stable (live model)": (live, "stable", -1), "symptom mix (live model)": (live, "mix", -1),
                  "stable (model without new disease)": (held, "stable", new),
                  f"new disease {D['new_disease']} (model without it)": (held, "new", new)}
-    rows = [{"scenario": name, "label_noise": noise, "seeds": part, "seed": s,
-             **run_stream(setup, s, kind, new_, noise, tuned)}
-            for part in ("tune", "test") for noise in (0.0, D["label_noise"])
-            for name, (setup, kind, new_) in scenarios.items() for s in D[f"{part}_seeds"]]
-    runs = pd.DataFrame(rows)
+    streams = {(part, noise, name, s): (stream_signals(setup, s, kind, new_, noise),
+                                        None if kind == "stable" else D["change"])
+               for part in ("tune", "test") for noise in (0.0, D["label_noise"])
+               for name, (setup, kind, new_) in scenarios.items() for s in D[f"{part}_seeds"]}
+    # persistence: live model streams of the tuning seeds, clean and noisy labels, stable and changed symptom mix
+    persist = tune_persist([v for (part, _, name, _), v in streams.items() if part == "tune" and "live" in name], tuned)
+    print(f"{LABEL}\ntuned on seeds {D['tune_seeds']}: thresholds {tuned}, persistence {persist} windows "
+          f"(config: {D['thresholds']}, {D['persist']})")
+    runs = pd.DataFrame([{"seeds": part, "scenario": name, "label_noise": noise, "persistence": n, "seed": s,
+                          **judge(sig, change, n, tuned)}
+                         for (part, noise, name, s), (sig, change) in streams.items() for n in (1, persist)])
     (ROOT / "logs").mkdir(exist_ok=True)
     runs.to_csv(ROOT / "logs" / "drift_streams.csv", index=False)
-    table = runs.groupby(["seeds", "scenario", "label_noise"], sort=False).agg(
+    table = runs.groupby(["seeds", "scenario", "label_noise", "persistence"], sort=False).agg(
         streams=("seed", "size"), detected=("detected", "sum"), false_alerts=("false_alert", "sum"),
         cases_to_alert_mean=("cases_to_alert", "mean"), cases_to_alert_std=("cases_to_alert", "std"),
         signals=("signal", lambda s: " ".join(sorted(s.dropna().unique())))).reset_index()

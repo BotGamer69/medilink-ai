@@ -61,7 +61,7 @@ The splits in `data\processed\` are generated files and are not in git. Rebuild 
 .venv\Scripts\python -m ai.coverage        # conformal coverage and set size (eval\conformal.csv)
 .venv\Scripts\python -m ai.chronic_risk    # diabetes or prediabetes risk (screening only) (eval\diabetes_risk.csv)
 .venv\Scripts\python -m ai.population.evaluate   # outbreak detection on simulated data (eval\ears.csv)
-.venv\Scripts\python -m ai.federated       # central vs federated vs local only (eval\federated.csv, eval\federated_rounds.csv)
+.venv\Scripts\python -m ai.federated       # recipe search, then central vs federated vs local only (eval\federated*.csv), about 2 h on 2 CPU workers
 .venv\Scripts\python -m ai.drift           # drift monitor on simulated case streams (eval\drift.csv)
 ```
 

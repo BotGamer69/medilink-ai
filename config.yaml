@@ -104,10 +104,17 @@ federated:                 # simulated clinics; only weight updates leave a clin
   alphas: [0.5, 5.0]       # compared
   min_patients: 5          # the whole split is re-drawn until every clinic has this many patients
   rounds: 30
-  local_epochs: 2
-  clip: 0.2                # optional run: L2 bound on each clinic's update (unclipped updates are about 0.21-0.23)
-  noise: 0.005             # then Gaussian noise of std noise x clip per weight (no formal privacy claim)
-  candidate: "1.1.0-fed"   # registry version of the federated model (seed 42, alpha 0.5)
+  copies: 20               # one local epoch = this many freshly masked copies of the clinic's patients
+  batch: 64                # mini-batch size for every method in the comparison
+  lrs: [0.001, 0.003, 0.01, 0.03]   # searched, with local epochs per round in local_epochs
+  local_epochs: [1, 2]
+  first_recipe: {lr: 0.001, epochs: 2, copies: 1, batch: 32}   # first run: 1 masked pass per epoch, too few local steps
+  partition_tune: [1, 2, 3, 4, 5]   # seeds of the Dirichlet partition draw (not split seeds)
+  partition_test: [6, 7, 8, 9, 10]
+  clip: 1.0                # optional run: bound = clip x the round's median update norm (L2, whole update)
+  noise: 0.005             # then Gaussian noise of std noise x bound per weight (no formal privacy claim)
+  workers: 2               # parallel processes, one torch thread each (each needs about 1 GB)
+  candidate: "1.1.0-fed"   # registry version of the federated model (split 42, first test partition, alpha 0.5)
 
 drift:                     # SIMULATED case streams; doctor feedback is simulated as the true disease
   cases: 1200
@@ -123,3 +130,5 @@ drift:                     # SIMULATED case streams; doctor feedback is simulate
   tune_seeds: [1, 2, 3, 4, 5]
   test_seeds: [6, 7, 8, 9, 10]
   thresholds: {agreement: 0.043, set_size: 0.138, refer: 0.024, symptoms: 0.327}   # tuned on tune_seeds (live model, clean labels)
+  persist_options: [1, 10, 25, 50, 100]   # consecutive windows a signal must stay past its threshold
+  persist: 100             # tuned on tune_seeds: live model, stable and symptom mix streams, clean and noisy labels
