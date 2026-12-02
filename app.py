@@ -17,6 +17,7 @@ from ai.population.simulator import LABEL, simulate
 from ai.reasoning import chronic, csp, meds
 from ai.reasoning.info_gain import SYMPTOMS, app_step, consult_view
 from ai.reasoning.news2 import news2
+from ai.reasoning.records import summarise
 from ai.reasoning.symptom_parser import parse
 from ai.reasoning.triage import triage
 
@@ -143,17 +144,37 @@ def treatment(r: dict, news, patient: dict):
             st.table(pd.DataFrame(res["eliminated"])[["slot", "option", "constraint"]])
 
 
-def medication_check(allergies: list):
-    text = st.text_area("Medication check: prescription, one medicine per line", placeholder="Panadol 500mg 1 tablet TDS")
-    if not text.strip():
-        return
-    out = meds.check(text, allergies)
+def show_medication(out: dict):
     if out["daily"]:
         st.table(pd.DataFrame(out["daily"])[["ingredient", "total_mg", "max_mg", "status", "source"]])
     for key, label in (("allergies", "Allergy"), ("interactions", "Interaction"), ("duplicates", "Duplicate ingredient"),
                        ("unrecognised", "Not recognised")):
         for item in out[key]:
             st.warning(f"{label}: {item}")
+
+
+def medication_check(allergies: list):
+    text = st.text_area("Medication check: prescription, one medicine per line", placeholder="Panadol 500mg 1 tablet TDS")
+    if text.strip():
+        show_medication(meds.check(text, allergies))
+
+
+def records():
+    st.header("Patient records")
+    text = st.text_area("Paste the patient record", height=220, placeholder="45 year old male. BP 150/95, pulse 88 ...")
+    if not text.strip():
+        return
+    out = summarise(text)
+    st.subheader("Key facts")
+    st.table(pd.DataFrame({"item": list(out["facts"]), "value": list(out["facts"].values())}))
+    sym = out["symptoms"]
+    st.write("Present: " + (", ".join(s.replace("_", " ") for s in sym["present"] + sym["triage_present"]) or "none"))
+    st.write("Said no: " + (", ".join(s.replace("_", " ") for s in sym["absent"] + sym["triage_absent"]) or "none"))
+    for item in out["missing"]:
+        st.warning(f"Not in the record: {item}")
+    if out["medicines"]:
+        st.subheader("Medication check")
+        show_medication(out["medicines"])
 
 
 def consult():
@@ -288,7 +309,7 @@ def evaluation():
         st.image(str(path), caption=path.stem)
 
 
-PAGES = {"Consult": consult, "Chronic screening": screening, "Outbreak hub": hub, "Model and evaluation": evaluation}
+PAGES = {"Consult": consult, "Patient records": records, "Chronic screening": screening, "Outbreak hub": hub, "Model and evaluation": evaluation}
 
 
 def main():

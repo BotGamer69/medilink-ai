@@ -83,3 +83,9 @@ def test_hub_alerts_and_prior_shift_carry_reason_and_expiry():
         shifts = app.active_shifts(sim, flags, o["district"], day)
         assert any(s["disease"] == o["disease"] and s["reason"] and s["expires"] for s in shifts)
     assert app.active_shifts(sim, np.zeros_like(flags), 0, 100) == []
+
+
+def test_pages_include_patient_records_and_it_summarises_a_note():
+    assert "Patient records" in app.PAGES
+    out = app.summarise("45 year old male. BP 150/95. Bukhar hai\nPanadol 500mg 1 tablet TDS")
+    assert out["facts"]["blood pressure"] == "150/95" and out["medicines"]["daily"]
