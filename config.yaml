@@ -62,6 +62,7 @@ diabetes_risk:             # "diabetes or prediabetes risk (screening only)"
 infogain:
   top_k: 6                 # candidate diseases: the conformal set plus this many most probable
   min_questions: 3         # a one-disease set stops the questions only after this many
+  app_min_questions: 5     # the demo app asks at least this many before a one-disease set stops it
   max_questions: 8
   min_gain_bits: 0.05      # stop when no question gains more than this
   smoothing: 0.1           # Laplace count for P(symptom | disease), about 4 training patients per disease

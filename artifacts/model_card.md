@@ -43,6 +43,7 @@ test numbers here where they differ.
 - Questions: the information gain engine stops earlier but is less accurate at the stop than asking the most
   common symptoms first (top 3 0.59 against 0.81 from one starting symptom). "No" answers chosen by the engine
   lowered the accuracy of this net, which was trained on random "no" answers (`eval/e8_said_no.csv`).
+- The demo app differs from the evaluated engine: it keeps "no" answers out of the model's input and asks at least 5 questions. This was checked on validation only (split seed 42, `eval/app_policy_val.csv`): top 3 at the stop 0.84 against 0.62, but conformal coverage there was only 0.77 (nominal 0.90). These are not test numbers.
 - The daily maximum is unverified for 28 of 50 medicines in `kb/medications.json`; those are shown as unverified.
 - The diabetes or prediabetes risk model is trained on US survey data (BRFSS 2015) with a self-reported label,
   PPV about 0.29, and is not validated for Pakistan. Screening only.

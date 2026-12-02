@@ -63,3 +63,21 @@ def test_exported_likelihoods_drive_a_real_consultation():
     p = predict_proba(model, x[None])[0]
     result = next_step(p, x, CONF, 0, "ROUTINE")
     assert result["status"] == "ask" and x[result["symptom"]] == 0
+
+
+def test_consult_view_hides_no_answers_and_switches_off_answered_questions():
+    from ai.reasoning.info_gain import consult_view
+    seen, lik = consult_view(np.array([1, -1, 0]), skipped=[2], lik=LIK)
+    assert seen.tolist() == [1, 0, 0] and not lik.any() and LIK.all()
+
+
+@pytest.mark.parametrize("asked,level,status", [(3, "ROUTINE", "ask"), (4, "ROUTINE", "ask"), (5, "ROUTINE", "stop"),
+                                                (3, "EMERGENCY", "stop")])
+def test_app_step_waits_for_five_questions_unless_emergency(asked, level, status):
+    from ai.reasoning.info_gain import app_step
+    assert app_step(np.array([0.9, 0.1]), X, CONF, asked, level, lik=LIK)["status"] == status
+
+
+def test_app_step_stops_when_nothing_informative_is_left():
+    from ai.reasoning.info_gain import app_step
+    assert app_step(np.array([0.9, 0.1]), X, CONF, 3, "ROUTINE", lik=np.full((3, 2), 0.5))["reason"] == "no_informative_question"

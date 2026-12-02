@@ -53,3 +53,25 @@ def next_step(p, x, conf: dict, asked: int, level: str, alpha: float = CFG["conf
     if gain <= IG["min_gain_bits"]:
         return {"status": "stop", "reason": "no_informative_question"}
     return {"status": "ask", "symptom": best, "gain": gain}
+
+
+def consult_view(x, skipped=(), lik: np.ndarray = LIKELIHOODS):
+    """What the model is shown when "no" answers stay out of its input (they are unknown to it), and the
+    likelihoods with every answered or skipped question switched off so it is not asked again."""
+    lik = lik.copy()
+    lik[np.flatnonzero(x)] = 0
+    lik[list(skipped)] = 0
+    return np.where(x == 1, 1.0, 0.0), lik
+
+
+def app_step(p, x, conf: dict, asked: int, level: str, alpha: float = CFG["conformal"]["alpha"],
+             lik: np.ndarray = LIKELIHOODS, min_questions: int = IG["app_min_questions"]) -> dict:
+    """next_step, except that a one-disease set keeps the questions going until `min_questions` were asked
+    (unless the level is EMERGENCY) and stops only when no question is informative."""
+    step = next_step(p, x, conf, asked, level, alpha, lik)
+    if step.get("reason") != "single_disease" or asked >= min_questions:
+        return step
+    best, gain = best_question(p, case_result(p, x, conf, alpha)["diseases"], x, lik)
+    if gain <= IG["min_gain_bits"]:
+        return {"status": "stop", "reason": "no_informative_question"}
+    return {"status": "ask", "symptom": best, "gain": gain}
